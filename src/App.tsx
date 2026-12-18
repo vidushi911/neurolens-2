@@ -7,16 +7,16 @@ import { runEnrichrPathwayAnalysis } from './services/enrichrService';
 
 import { ScientificDisclaimerBanner } from './components/ScientificDisclaimerBanner';
 import { Navbar } from './components/Navbar';
-import { HeroSection } from './components/HeroSection';
+import { SpecimenHeroSection } from './components/SpecimenHeroSection';
 import { NeuralTreeLanding } from './components/NeuralTreeLanding';
 
 import { WorkspaceNav, WorkspaceTab } from './components/workspace/WorkspaceNav';
 import { OverviewTab } from './components/workspace/OverviewTab';
-import { DatasetTab } from './components/workspace/DatasetTab';
 import { AnalyzeTab } from './components/workspace/AnalyzeTab';
 import { ExplainTab } from './components/workspace/ExplainTab';
 import { PathwaysTab } from './components/workspace/PathwaysTab';
 import { DockingTab } from './components/workspace/DockingTab';
+import { BrainScene } from './components/brain/BrainScene';
 import { ResultsTab } from './components/workspace/ResultsTab';
 import { DownloadTab } from './components/workspace/DownloadTab';
 
@@ -163,9 +163,13 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col font-sans selection:bg-sky-200 selection:text-slate-900 bg-[#F5F8FC]">
+    <div
+      className={`min-h-screen flex flex-col font-sans selection:bg-[#DBE9FA] selection:text-[#14120f] ${
+        currentView === 'landing' ? 'bg-[#F0EAD6]' : 'bg-[#F5F8FC]'
+      }`}
+    >
       {/* Research Use Only Persistent Disclaimer Banner */}
-      <ScientificDisclaimerBanner />
+      <ScientificDisclaimerBanner specimen={currentView === 'landing'} />
 
       {/* Top Navbar */}
       <Navbar
@@ -176,10 +180,10 @@ export function App() {
         onSearchSubmit={handleSearchSubmit}
       />
 
-      {/* LANDING PAGE VIEW — Original Hero Cursor Spotlight + Scroll-Driven Brain & Neural Tree */}
+      {/* LANDING PAGE VIEW — Specimen Plate Hero + Scroll-Driven Doodle Brain & Neural Tree */}
       {currentView === 'landing' && (
         <main className="flex-1">
-          <HeroSection />
+          <SpecimenHeroSection onOpenWorkbench={handleOpenWorkbench} />
           <NeuralTreeLanding onOpenWorkbench={handleOpenWorkbench} />
         </main>
       )}
@@ -204,14 +208,6 @@ export function App() {
                 state={state}
                 setActiveTab={setActiveTab}
                 onOpenGeneModal={(symbol) => setInspectedGene(symbol)}
-              />
-            )}
-
-            {activeTab === 'dataset' && (
-              <DatasetTab
-                state={state}
-                onUpdateState={handleUpdateState}
-                onSelectNCBIDataset={handleSelectNCBIDataset}
               />
             )}
 
@@ -247,6 +243,12 @@ export function App() {
             {activeTab === 'docking' && (
               <DockingTab
                 state={state}
+                onOpenGeneModal={(symbol) => setInspectedGene(symbol)}
+              />
+            )}
+
+            {activeTab === 'brain' && (
+              <BrainScene
                 onOpenGeneModal={(symbol) => setInspectedGene(symbol)}
               />
             )}

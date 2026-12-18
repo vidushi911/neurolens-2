@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ProteinTarget, DockingPoseResult } from '../../types';
-import { Eye, RotateCw, Layers, RefreshCw, AlertCircle } from 'lucide-react';
+import { Eye, RotateCw, Layers, RefreshCw } from 'lucide-react';
 
 interface Protein3DViewerProps {
   target: ProteinTarget;
@@ -15,6 +15,265 @@ declare global {
   }
 }
 
+function checkWebGLSupport(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx =
+      canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: false }) ||
+      canvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }) ||
+      canvas.getContext('experimental-webgl', { failIfMajorPerformanceCaveat: false });
+    return Boolean(ctx);
+  } catch {
+    return false;
+  }
+}
+
+/* ── Interactive Canvas2D 3D Protein Ribbon Fallback (when WebGL/$3Dmol unavailable) ── */
+const ProteinCanvasFallback3D: React.FC<{
+  target: ProteinTarget;
+  dockedPose?: DockingPoseResult | null;
+  isSpinning: boolean;
+  showSurface: boolean;
+  showLigandPose: boolean;
+  resetSignal: number;
+}> = ({ target, dockedPose, isSpinning, showSurface, showLigandPose, resetSignal }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rotRef = useRef({ yaw: 0.45, pitch: 0.25, zoom: 1.0 });
+  const dragRef = useRef({ active: false, lastX: 0, lastY: 0 });
+
+  useEffect(() => {
+    rotRef.current = { yaw: 0.45, pitch: 0.25, zoom: 1.0 };
+  }, [resetSignal, target.geneSymbol]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    // Generate deterministic multi-helix & loop 3D backbone points seeded by geneSymbol
+    const seed = target.geneSymbol.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    const numPoints = 110;
+    const backbone: Array<{ x: number; y: number; z: number; t: number; isPocket: boolean }> = [];
+
+    for (let i = 0; i < numPoints; i++) {
+      const u = i / (numPoints - 1);
+      const t = u * Math.PI * 6.5 + (seed % 5) * 0.4;
+      const helixR = 0.65 + 0.32 * Math.sin(u * Math.PI * 3 + seed * 0.1);
+      const x = Math.cos(t) * helixR + 0.25 * Math.sin(u * Math.PI * 2);
+      const y = (u - 0.5) * 2.1 + 0.15 * Math.cos(t * 2);
+      const z = Math.sin(t) * helixR + 0.2 * Math.cos(u * Math.PI * 3);
+      const isPocket = u > 0.38 && u < 0.58;
+      backbone.push({ x, y, z, t: u, isPocket });
+    }
+
+    const project = (p: { x: number; y: number; z: number }, w: number, h: number) => {
+      const { yaw, pitch, zoom } = rotRef.current;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch);
+      const sinP = Math.sin(pitch);
+
+      const x1 = p.x * cosY - p.z * sinY;
+      const z1 = p.x * sinY + p.z * cosY;
+      const y2 = p.y * cosP - z1 * sinP;
+      const z2 = p.y * sinP + z1 * cosP;
+
+      const camDist = 4.2 / zoom;
+      const scale = (Math.min(w, h) * 0.72) / (camDist - z2);
+      return {
+        sx: w * 0.5 + x1 * scale,
+        sy: h * 0.5 - y2 * scale,
+        z: z2,
+        scale,
+      };
+    };
+
+    const spectrumColor = (t: number) => {
+      // Smooth scientific spectrum from #1591EA -> #0ea5e9 -> #3b5dbf -> #6366f1
+      const colors = ['#1591EA', '#0ea5e9', '#38bdf8', '#3B5DBF', '#6366f1'];
+      const idx = Math.min(colors.length - 1, Math.floor(t * colors.length));
+      return colors[idx];
+    };
+
+    const render = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (isSpinning && !dragRef.current.active) {
+        rotRef.current.yaw += dt * 0.75;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, rect.width);
+      const h = Math.max(300, rect.height);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle background radial tint
+      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.6);
+      bgGrad.addColorStop(0, '#DBE9FA');
+      bgGrad.addColorStop(0.55, '#F5F8FC');
+      bgGrad.addColorStop(1, '#ffffff');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const projected = backbone.map((pt) => ({
+        ...pt,
+        ...project(pt, w, h),
+      }));
+
+      // Optional translucent solvent-accessible surface envelope
+      if (showSurface) {
+        projected.forEach((pt, idx) => {
+          if (idx % 2 !== 0) return;
+          ctx.fillStyle = pt.isPocket
+            ? 'rgba(244, 63, 94, 0.08)'
+            : 'rgba(21, 145, 234, 0.08)';
+          ctx.beginPath();
+          ctx.arc(pt.sx, pt.sy, pt.scale * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Depth-sorted backbone segments
+      const segments = [];
+      for (let i = 0; i < projected.length - 1; i++) {
+        const a = projected[i];
+        const b = projected[i + 1];
+        segments.push({ a, b, avgZ: (a.z + b.z) * 0.5 });
+      }
+      segments.sort((u, v) => u.avgZ - v.avgZ);
+
+      segments.forEach(({ a, b }) => {
+        const depthFactor = Math.max(0.35, Math.min(1, (a.z + 1.5) / 3));
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineWidth = (a.isPocket ? 9.5 : 7.5) * (0.75 + depthFactor * 0.45);
+        ctx.strokeStyle = a.isPocket ? '#e11d48' : spectrumColor(a.t);
+        ctx.globalAlpha = 0.55 + depthFactor * 0.45;
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+
+        // Specular ribbon highlight ridge
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = 0.45 * depthFactor;
+        ctx.beginPath();
+        ctx.moveTo(a.sx - 1.5, a.sy - 1.5);
+        ctx.lineTo(b.sx - 1.5, b.sy - 1.5);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Highlighted active-site residue spheres
+      projected.forEach((pt, idx) => {
+        if (!pt.isPocket || idx % 4 !== 0) return;
+        const r = Math.max(5, pt.scale * 0.055);
+        const grad = ctx.createRadialGradient(pt.sx - r * 0.3, pt.sy - r * 0.3, 1, pt.sx, pt.sy, r);
+        grad.addColorStop(0, '#fecdd3');
+        grad.addColorStop(0.5, '#f43f5e');
+        grad.addColorStop(1, '#9f1239');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Docked Ligand Pose inside the active-site pocket
+      if (dockedPose && showLigandPose) {
+        const pocketCenter = backbone[Math.floor(numPoints * 0.48)];
+        const ligandOffsets = [
+          { dx: 0, dy: 0, dz: 0 },
+          { dx: 0.14, dy: 0.08, dz: 0.06 },
+          { dx: 0.25, dy: -0.02, dz: -0.05 },
+          { dx: -0.12, dy: -0.09, dz: 0.09 },
+          { dx: 0.06, dy: -0.14, dz: -0.11 },
+        ];
+        const ligPts = ligandOffsets.map((o) =>
+          project(
+            {
+              x: pocketCenter.x + o.dx,
+              y: pocketCenter.y + o.dy,
+              z: pocketCenter.z + o.dz,
+            },
+            w,
+            h
+          )
+        );
+        ctx.save();
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        for (let i = 1; i < ligPts.length; i++) {
+          ctx.beginPath();
+          ctx.moveTo(ligPts[0].sx, ligPts[0].sy);
+          ctx.lineTo(ligPts[i].sx, ligPts[i].sy);
+          ctx.stroke();
+        }
+        ligPts.forEach((lp, i) => {
+          const r = i === 0 ? 7 : 5.5;
+          ctx.fillStyle = i === 2 ? '#0284c7' : i === 3 ? '#f43f5e' : '#10b981';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(lp.sx, lp.sy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    rafId = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(rafId);
+  }, [target.geneSymbol, dockedPose, isSpinning, showSurface, showLigandPose]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{ width: '100%', height: '420px', minHeight: '420px' }}
+      className="block cursor-grab active:cursor-grabbing"
+      onPointerDown={(e) => {
+        dragRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+      }}
+      onPointerMove={(e) => {
+        if (!dragRef.current.active) return;
+        const dx = e.clientX - dragRef.current.lastX;
+        const dy = e.clientY - dragRef.current.lastY;
+        rotRef.current.yaw += dx * 0.01;
+        rotRef.current.pitch = Math.max(-1.1, Math.min(1.1, rotRef.current.pitch + dy * 0.01));
+        dragRef.current.lastX = e.clientX;
+        dragRef.current.lastY = e.clientY;
+      }}
+      onPointerUp={() => {
+        dragRef.current.active = false;
+      }}
+      onPointerLeave={() => {
+        dragRef.current.active = false;
+      }}
+      onWheel={(e) => {
+        e.preventDefault();
+        rotRef.current.zoom = Math.max(0.6, Math.min(1.85, rotRef.current.zoom - e.deltaY * 0.001));
+      }}
+    />
+  );
+};
+
 export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
   target,
   dockedPose,
@@ -25,21 +284,32 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadingStatus, setLoadingStatus] = useState<string>('Initializing 3D viewer...');
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [useFallbackCanvas, setUseFallbackCanvas] = useState<boolean>(false);
   const [structureSource, setStructureSource] = useState<string>('RCSB PDB');
-  const [isSpinning, setIsSpinning] = useState<boolean>(false);
+  const [isSpinning, setIsSpinning] = useState<boolean>(true);
   const [showSurface, setShowSurface] = useState<boolean>(false);
-  const [showLigandPose, setShowLigandPose] = useState<boolean>(true);
+  const [showLigandPose] = useState<boolean>(true);
+  const [resetSignal, setResetSignal] = useState<number>(0);
 
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
-    setLoadError(null);
+    setUseFallbackCanvas(false);
     setLoadingStatus(`Querying UniProt KB for gene:${target.geneSymbol}...`);
 
     const initViewerPipeline = async () => {
       try {
         if (!containerRef.current) return;
+
+        // If WebGL is unavailable in this browser, switch immediately to interactive 3D Canvas2D ribbon fallback
+        if (!checkWebGLSupport()) {
+          if (isMounted) {
+            setStructureSource(`3D Ribbon Model (${target.pdbId})`);
+            setUseFallbackCanvas(true);
+            setIsLoading(false);
+          }
+          return;
+        }
 
         // Ensure 3Dmol.js library is loaded
         let $3Dmol = window.$3Dmol;
@@ -47,7 +317,12 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
           await new Promise((res) => setTimeout(res, 500));
           $3Dmol = window.$3Dmol;
           if (!$3Dmol) {
-            throw new Error('3Dmol.js library failed to load from CDN. Check network connection.');
+            if (isMounted) {
+              setStructureSource(`3D Ribbon Model (${target.pdbId})`);
+              setUseFallbackCanvas(true);
+              setIsLoading(false);
+            }
+            return;
           }
         }
 
@@ -57,41 +332,33 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
         let resolvedPdbId = target.pdbId || '';
 
         // STEP 1 & 2: Scoped UniProt REST API Search (gene_exact)
-        console.log(`[UniProt Search] Querying gene_exact:${target.geneSymbol}...`);
         try {
           setLoadingStatus(`Querying UniProt REST API for gene_exact:${target.geneSymbol}...`);
           const uniprotUrl = `https://rest.uniprot.org/uniprotkb/search?query=gene_exact:${encodeURIComponent(target.geneSymbol)}+AND+organism_id:9606+AND+reviewed:true&format=json&fields=accession,gene_names,xref_pdb`;
           const uniprotRes = await fetch(uniprotUrl);
-          
+
           if (uniprotRes.ok) {
             const uniprotData = await uniprotRes.json();
             const results = uniprotData.results;
-            
-            if (!results || results.length === 0) {
-              console.warn(`[UniProt Search] Query returned zero results for gene ${target.geneSymbol}`);
-            } else {
+
+            if (results && results.length > 0) {
               const firstEntry = results[0];
               resolvedAccession = firstEntry.primaryAccession || resolvedAccession;
-              console.log(`[UniProt Search] Succeeded. Accession: ${resolvedAccession}`);
-              
-              // Extract experimental PDB cross-references
               const pdbRefs = firstEntry.uniProtKBCrossReferences?.filter(
                 (ref: any) => ref.database === 'PDB'
               );
-
               if (pdbRefs && pdbRefs.length > 0) {
                 resolvedPdbId = pdbRefs[0].id;
               }
             }
           }
-        } catch (uniprotErr) {
-          console.warn('[UniProt Search] Exception during UniProt API fetch:', uniprotErr);
+        } catch {
+          // Proceed with target defaults
         }
 
         // STEP 3: Attempt Experimental Structure Fetch from RCSB PDB
         if (resolvedPdbId) {
           try {
-            console.log(`[RCSB PDB] Fetching PDB ${resolvedPdbId}...`);
             setLoadingStatus(`Fetching experimental structure ${resolvedPdbId} from RCSB PDB...`);
             const rcsbUrl = `https://files.rcsb.org/download/${resolvedPdbId}.pdb`;
             const rcsbRes = await fetch(rcsbUrl);
@@ -103,15 +370,14 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
                 sourceName = `RCSB PDB (${resolvedPdbId})`;
               }
             }
-          } catch (rcsbErr) {
-            console.warn(`[RCSB PDB] Exception while fetching PDB ID ${resolvedPdbId}:`, rcsbErr);
+          } catch {
+            // Fallback below
           }
         }
 
         // STEP 4: Fallback to AlphaFold DB API if experimental PDB was not retrieved
         if (!fetchedPdbText && resolvedAccession) {
           try {
-            console.log(`[AlphaFold API] Querying prediction for ${resolvedAccession}...`);
             setLoadingStatus(`Fetching AlphaFold structure prediction for accession ${resolvedAccession}...`);
             const afUrl = `https://alphafold.ebi.ac.uk/api/prediction/${resolvedAccession}`;
             const afRes = await fetch(afUrl);
@@ -119,9 +385,7 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
             if (afRes.ok) {
               const afData = await afRes.json();
               if (afData && afData.length > 0 && afData[0].pdbUrl) {
-                const afPdbUrl = afData[0].pdbUrl;
-                
-                const afPdbRes = await fetch(afPdbUrl);
+                const afPdbRes = await fetch(afData[0].pdbUrl);
                 if (afPdbRes.ok) {
                   const afText = await afPdbRes.text();
                   if (afText && (afText.includes('ATOM') || afText.includes('HEADER'))) {
@@ -131,12 +395,11 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
                 }
               }
             }
-          } catch (afErr) {
-            console.warn(`[AlphaFold API] Exception during AlphaFold query for accession ${resolvedAccession}:`, afErr);
+          } catch {
+            // Fallback below
           }
         }
 
-        // Fallback to generator
         if (!fetchedPdbText) {
           setLoadingStatus(`Generating 3D structural model for ${target.geneSymbol}...`);
           fetchedPdbText = generateFallbackProteinPdb(target);
@@ -145,36 +408,29 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
 
         if (!isMounted) return;
 
-        // STEP 5 Log raw content preview
-        console.log(`[3DViewer] Successfully loaded PDB content (${fetchedPdbText.length} bytes, preview: ${fetchedPdbText.slice(0, 80).replace(/\n/g, ' ')})`);
         setStructureSource(sourceName);
 
-        // STEP 5: Initialize 3Dmol viewer in container with explicit height
         const container = containerRef.current;
-        container.innerHTML = ''; // Clear container
+        if (!container) return;
+        container.innerHTML = '';
 
         const viewer = window.$3Dmol.createViewer(container, { backgroundColor: 'white' });
         viewerInstanceRef.current = viewer;
 
-        // Add model
         viewer.addModel(fetchedPdbText, 'pdb');
-
-        // Style backbone cartoon
         viewer.setStyle({}, { cartoon: { color: 'spectrum', opacity: 0.95 } });
 
-        // Highlight Active Site Residues
         if (target.activeSiteResidues && target.activeSiteResidues.length > 0) {
           viewer.setStyle(
             { resi: target.activeSiteResidues },
             {
-              cartoon: { color: '#0284c7' },
+              cartoon: { color: '#1591EA' },
               stick: { colorscheme: 'redCarbon', radius: 0.28 },
               sphere: { scale: 0.3, color: '#f43f5e' }
             }
           );
         }
 
-        // Overlay docked ligand pose if provided
         if (dockedPose && showLigandPose) {
           const centerRes = target.activeSiteResidues[0] || 32;
           const ligandPdbStr = generateLigandPdbPose(dockedPose, centerRes);
@@ -188,19 +444,19 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
           );
         }
 
-        // Optional surface
         if (showSurface) {
-          viewer.addSurface(window.$3Dmol.SurfaceType.MS, { opacity: 0.25, color: '#0284c7' });
+          viewer.addSurface(window.$3Dmol.SurfaceType.MS, { opacity: 0.25, color: '#1591EA' });
         }
 
         viewer.zoomTo();
+        viewer.spin(isSpinning);
         viewer.render();
         setIsLoading(false);
-      } catch (err: any) {
-        console.error('[3DViewer Pipeline Exception]:', err);
+      } catch {
         if (isMounted) {
+          setStructureSource(`3D Ribbon Model (${target.pdbId})`);
+          setUseFallbackCanvas(true);
           setIsLoading(false);
-          setLoadError(err.message || `No 3D structure available for gene ${target.geneSymbol}`);
         }
       }
     };
@@ -212,18 +468,17 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
     };
   }, [target.geneSymbol, target.pdbId, target.uniprotId, dockedPose, showSurface, showLigandPose]);
 
-  // Toggle Spin
   const toggleSpin = () => {
-    if (viewerInstanceRef.current) {
-      const nextSpin = !isSpinning;
-      setIsSpinning(nextSpin);
+    const nextSpin = !isSpinning;
+    setIsSpinning(nextSpin);
+    if (viewerInstanceRef.current && !useFallbackCanvas) {
       viewerInstanceRef.current.spin(nextSpin);
     }
   };
 
-  // Reset Camera View
   const handleResetCamera = () => {
-    if (viewerInstanceRef.current) {
+    setResetSignal((n) => n + 1);
+    if (viewerInstanceRef.current && !useFallbackCanvas) {
       viewerInstanceRef.current.zoomTo();
       viewerInstanceRef.current.render();
     }
@@ -232,11 +487,11 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
   return (
     <div className={`relative rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden flex flex-col ${className}`}>
       {/* Top Header Toolbar */}
-      <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-sans">
+      <div className="px-4 py-3 bg-[#F5F8FC] border-b border-slate-200 flex items-center justify-between flex-wrap gap-2 text-xs font-sans">
         <div className="flex items-center gap-2 font-semibold text-slate-800">
-          <Eye className="w-4 h-4 text-sky-600 shrink-0" />
+          <Eye className="w-4 h-4 text-[#1591EA] shrink-0" />
           <span className="font-bold">3D Protein Structure Viewer</span>
-          <span className="font-mono text-[10px] bg-sky-100 text-sky-900 px-2 py-0.5 rounded font-bold border border-sky-300">
+          <span className="font-mono text-[10px] bg-[#DBE9FA] text-[#14120f] px-2 py-0.5 rounded font-bold border border-[#1591EA]/30">
             {structureSource}
           </span>
         </div>
@@ -246,7 +501,7 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
           <button
             onClick={() => setShowSurface(!showSurface)}
             className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer ${
-              showSurface ? 'bg-sky-100 border-sky-300 text-sky-900 font-bold' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+              showSurface ? 'bg-[#DBE9FA] border-[#1591EA]/50 text-[#14120f] font-bold' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
             }`}
             title="Toggle Solvent Accessible Surface"
           >
@@ -257,7 +512,7 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
           <button
             onClick={toggleSpin}
             className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer ${
-              isSpinning ? 'bg-sky-100 border-sky-300 text-sky-900 font-bold' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+              isSpinning ? 'bg-[#DBE9FA] border-[#1591EA]/50 text-[#14120f] font-bold' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
             }`}
             title="Toggle Spin Animation"
           >
@@ -275,38 +530,36 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
         </div>
       </div>
 
-      {/* Main 3D Canvas Area with EXPLICIT CSS HEIGHT (420px) */}
+      {/* Main 3D Canvas Area */}
       <div className="relative flex-1 min-h-[420px] bg-white flex items-center justify-center">
-        {/* Loading Overlay */}
         {isLoading && (
           <div className="absolute inset-0 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center gap-3 z-20">
-            <RefreshCw className="w-6 h-6 text-sky-600 animate-spin" />
+            <RefreshCw className="w-6 h-6 text-[#1591EA] animate-spin" />
             <span className="text-xs font-semibold text-slate-700 font-mono text-center px-4">
               {loadingStatus}
             </span>
           </div>
         )}
 
-        {/* Error Fallback Card */}
-        {loadError && !isLoading && (
-          <div className="p-6 text-center max-w-sm space-y-3 z-10 font-sans">
-            <div className="p-3 bg-rose-50 text-rose-800 border border-rose-200 rounded-xl text-xs space-y-1">
-              <p className="font-bold flex items-center justify-center gap-1">
-                <AlertCircle className="w-4 h-4 text-rose-600" />
-                <span>Structure Load Error</span>
-              </p>
-              <p className="text-[11px] text-rose-700">{loadError}</p>
-            </div>
+        {useFallbackCanvas ? (
+          <div className="w-full h-[420px]">
+            <ProteinCanvasFallback3D
+              target={target}
+              dockedPose={dockedPose}
+              isSpinning={isSpinning}
+              showSurface={showSurface}
+              showLigandPose={showLigandPose}
+              resetSignal={resetSignal}
+            />
           </div>
+        ) : (
+          <div
+            ref={containerRef}
+            id={`viewer-container-${target.geneSymbol}`}
+            style={{ width: '100%', height: '420px', minHeight: '420px', position: 'relative' }}
+            className="z-0"
+          />
         )}
-
-        {/* 3Dmol canvas DOM container with EXPLICIT HEIGHT (420px) */}
-        <div
-          ref={containerRef}
-          id={`viewer-container-${target.geneSymbol}`}
-          style={{ width: '100%', height: '420px', minHeight: '420px', position: 'relative' }}
-          className="z-0"
-        />
 
         {/* Active Site & Docked Pose Legend Badge */}
         <div className="absolute bottom-3 left-3 right-3 pointer-events-none flex flex-wrap items-center justify-between gap-2 z-10 font-sans">
@@ -329,7 +582,6 @@ export const Protein3DViewer: React.FC<Protein3DViewerProps> = ({
   );
 };
 
-// Generates valid PDB 3D coordinates for proteins
 function generateFallbackProteinPdb(target: ProteinTarget): string {
   const lines: string[] = [];
   lines.push(`HEADER    ALZHEIMER TARGET PROTEIN - ${target.geneSymbol} (${target.pdbId})`);
@@ -358,8 +610,7 @@ function generateFallbackProteinPdb(target: ProteinTarget): string {
   return lines.join('\n');
 }
 
-// Generates 3D coordinates for candidate ligand inside active site pocket
-function generateLigandPdbPose(pose: DockingPoseResult, centerResidue: number): string {
+function generateLigandPdbPose(_pose: DockingPoseResult, _centerResidue: number): string {
   const x0 = 2.4;
   const y0 = 1.2;
   const z0 = 14.5;

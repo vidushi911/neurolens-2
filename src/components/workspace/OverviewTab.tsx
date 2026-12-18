@@ -57,46 +57,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     },
     {
       num: '02',
-      title: 'Load or Upload Expression Data',
+      title: 'Verify Cohort Balance & Features',
       summary:
-        'Open the Dataset tab to select a curated Alzheimer’s microarray cohort or upload your own CSV/TSV log2 gene-expression matrix.',
-      tabId: 'dataset',
-      actionLabel: 'Dataset Tab',
+        'Check active sample counts (AD vs. Healthy Control), tissue source, and gene coverage in the Analyze workspace.',
+      tabId: 'analyze',
+      actionLabel: 'Analyze Tab',
       image: '/assets/gene_dna_background.jpg',
       illustration: (
         <svg viewBox="0 0 260 110" className="w-full h-28" aria-hidden="true">
-          <rect x="24" y="16" width="120" height="78" rx="8" fill="#ffffff" fillOpacity="0.92" stroke="#94a3b8" strokeWidth="1.5" />
-          <line x1="24" y1="36" x2="144" y2="36" stroke="#cbd5e1" />
-          <line x1="68" y1="16" x2="68" y2="94" stroke="#e2e8f0" />
-          <line x1="106" y1="16" x2="106" y2="94" stroke="#e2e8f0" />
-          <rect x="32" y="22" width="28" height="7" rx="3" fill="#0284c7" />
-          <rect x="75" y="22" width="24" height="7" rx="3" fill="#64748b" />
-          <rect x="113" y="22" width="24" height="7" rx="3" fill="#64748b" />
-          <rect x="32" y="45" width="26" height="6" rx="2" fill="#94a3b8" />
-          <rect x="75" y="45" width="20" height="6" rx="2" fill="#38bdf8" />
-          <rect x="113" y="45" width="20" height="6" rx="2" fill="#818cf8" />
-          <rect x="32" y="61" width="22" height="6" rx="2" fill="#94a3b8" />
-          <rect x="75" y="61" width="20" height="6" rx="2" fill="#a78bfa" />
-          <rect x="113" y="61" width="20" height="6" rx="2" fill="#38bdf8" />
-          <rect x="32" y="77" width="28" height="6" rx="2" fill="#94a3b8" />
-          <rect x="166" y="30" width="70" height="50" rx="10" fill="#0f172a" fillOpacity="0.88" stroke="#38bdf8" strokeWidth="1.5" />
-          <path d="M201 64 V44 M193 51 L201 43 L209 51" fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="177" y="74" fontSize="8.5" fill="#e2e8f0" fontFamily="JetBrains Mono, monospace">
-            CSV / TSV
-          </text>
-        </svg>
-      ),
-    },
-    {
-      num: '03',
-      title: 'Verify Cohort Balance & Features',
-      summary:
-        'Check sample counts (AD vs. Healthy Control), tissue type, and gene feature coverage before running model training.',
-      tabId: 'dataset',
-      actionLabel: 'View Matrix',
-      illustration: (
-        <svg viewBox="0 0 260 110" className="w-full h-28" aria-hidden="true">
-          <rect x="20" y="18" width="220" height="74" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+          <rect x="20" y="18" width="220" height="74" rx="10" fill="#ffffff" fillOpacity="0.95" stroke="#cbd5e1" strokeWidth="1.5" />
           <text x="36" y="38" fontSize="9.5" fill="#0f172a" fontWeight="700" fontFamily="Inter, sans-serif">
             AD Cases (50)
           </text>
@@ -115,12 +84,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       ),
     },
     {
-      num: '04',
+      num: '03',
       title: 'Train the XGBoost Classifier',
       summary:
         'Head to the Analyze tab and click Run Classification to train the gradient-boosted tree model across all gene features.',
       tabId: 'analyze',
-      actionLabel: 'Analyze Tab',
+      actionLabel: 'Run Model',
       illustration: (
         <svg viewBox="0 0 260 110" className="w-full h-28" aria-hidden="true">
           <path d="M130 18 L82 52 M130 18 L178 52 M82 52 L54 84 M82 52 L106 84 M178 52 L154 84 M178 52 L206 84" stroke="#94a3b8" strokeWidth="2" fill="none" />
@@ -138,7 +107,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       ),
     },
     {
-      num: '05',
+      num: '04',
       title: 'Evaluate ROC-AUC & Compare Samples',
       summary:
         'Review classification accuracy, sensitivity, specificity, confusion matrix, and compare any two samples side-by-side.',
@@ -162,7 +131,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       ),
     },
     {
-      num: '06',
+      num: '05',
       title: 'Reveal Driver Genes with SHAP',
       summary:
         'Open the Explain tab to rank biomarkers by TreeSHAP impact and click any gene bar to inspect its expression profile.',
@@ -183,7 +152,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       ),
     },
     {
-      num: '07',
+      num: '06',
       title: 'Curate Your Custom Gene Panel',
       summary:
         'Shortlist high-SHAP driver genes inside the Explain tab and send them directly into downstream pathway enrichment.',
@@ -204,7 +173,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       ),
     },
     {
-      num: '08',
+      num: '07',
       title: 'Map Biological Pathways (Enrichr)',
       summary:
         'Switch to Pathways to query KEGG, Reactome, and GO Biological Process and visualize amyloid, tau, and microglial networks.',
@@ -227,7 +196,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       ),
     },
     {
-      num: '09',
+      num: '08',
       title: 'Simulate Therapy & 3D Docking',
       summary:
         'Open Docking to pick a patient profile, run the therapeutic response simulator, and inspect 3D target structures and binding scores.',
@@ -241,6 +210,23 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <circle cx="176" cy="56" r="24" fill="none" stroke="#059669" strokeWidth="6" strokeDasharray="110 160" strokeLinecap="round" transform="rotate(-120 176 56)" />
           <text x="163" y="59" fontSize="10" fill="#065f46" fontWeight="700" fontFamily="JetBrains Mono, monospace">82%</text>
           <text x="150" y="95" fontSize="8" fill="#475569" fontFamily="JetBrains Mono, monospace">BINDING FIT</text>
+        </svg>
+      ),
+    },
+    {
+      num: '09',
+      title: 'Explore 3D Brain & Drug Regions',
+      summary:
+        'Open Brain Atlas after Docking to inspect the interactive 3D physical brain, toggle sagittal/X-ray views, and evaluate regional drug efficacy.',
+      tabId: 'brain',
+      actionLabel: 'Brain Atlas',
+      illustration: (
+        <svg viewBox="0 0 260 110" className="w-full h-28" aria-hidden="true">
+          <path d="M130 20 C 102 14, 76 28, 72 52 C 66 72, 82 92, 108 90 C 118 96, 126 92, 130 84 C 134 92, 142 96, 152 90 C 178 92, 194 72, 188 52 C 184 28, 158 14, 130 20 Z" fill="#e0f2fe" stroke="#3b5dbf" strokeWidth="2" />
+          <circle cx="105" cy="58" r="10" fill="#3b5dbf" fillOpacity="0.85" />
+          <circle cx="154" cy="48" r="8" fill="#0284c7" fillOpacity="0.85" />
+          <circle cx="130" cy="68" r="6" fill="#0ea5e9" />
+          <text x="100" y="106" fontSize="8" fill="#3b5dbf" fontWeight="700" fontFamily="JetBrains Mono, monospace">3D REGION MAP</text>
         </svg>
       ),
     },
@@ -285,7 +271,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
 
         <button
-          onClick={() => setActiveTab('dataset')}
+          onClick={() => setActiveTab('analyze')}
           className="px-4 py-2.5 bg-[#3B5DBF] hover:opacity-95 text-white rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 cursor-pointer transition-opacity"
         >
           <span>Start at Step 02</span>

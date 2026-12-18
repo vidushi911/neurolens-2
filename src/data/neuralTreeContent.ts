@@ -2,58 +2,51 @@ import { WorkspaceTab } from '../components/workspace/WorkspaceNav';
 
 /**
  * ============================================================================
- * NEURAL TREE LANDING SECTION — CONFIG & CONTENT (SOFT DOODLE PALETTE)
+ * NEURAL TREE LANDING SECTION — CONFIG & CONTENT (#F0EAD6 / #DBE9FA / #1591EA)
  * ============================================================================
- * No gradients — uses soft solid NeuroLens colors (#F5F8FC, #FFFFFF, #D6EFFA,
- * #5B7AD1, #7C96DE, #7CC6EE) and existing site copy.
+ * Harmonized with the NeuroLens Specimen Plate landing page palette.
  */
 
 export const NEURAL_TREE_CONFIG = {
-  /** Original NeuroLens light canvas background */
-  backgroundColor: '#F5F8FC',
+  /** Warm parchment canvas matching Specimen Plate (#F0EAD6) */
+  backgroundColor: '#F0EAD6',
 
-  /** Soft solid nerve & doodle palette (no gradients) */
+  /** Specimen Plate blue & soft sky palette */
   colors: {
-    trunkPrimary: '#5B7AD1',     // Soft royal-periwinkle
-    trunkSecondary: '#A5B4FC',   // Soft lavender-blue secondary strand
-    branchStroke: '#6482D6',     // Soft muted royal blue
-    twigStroke: '#7CC6EE',       // Soft sky cyan
-    doodleFill: '#FFFFFF',       // Crisp paper white lobe fill
-    doodleShadow: '#D6EFFA',     // Soft periwinkle doodle offset fill
-    cerebellumFill: '#EBF5FC',   // Very soft ice blue
-    nodeHalo: '#BAE6FD',         // Soft pastel sky pulse halo
+    trunkPrimary: '#1591EA',     // Primary specimen blue
+    trunkSecondary: '#6fbbf3',   // Soft sky secondary strand
+    branchStroke: '#1591EA',     // Branch stroke
+    twigStroke: '#6fbbf3',       // Sub-dendrite sky stroke
+    doodleFill: '#FAF6EE',       // Soft cream lobe fill
+    doodleShadow: '#DBE9FA',     // Soft sky doodle offset fill
+    cerebellumFill: '#DBE9FA',   // Soft pale blue
+    nodeHalo: '#DBE9FA',         // Soft sky pulse halo
     nodeCore: '#FFFFFF',         // Node dot center
-    nodeRing: '#3B5DBF',         // Node dot outline
+    nodeRing: '#1591EA',         // Node dot outline
   },
 
   /**
    * Total scroll track height in viewport-height units (vh).
-   * Higher = slower, more deliberate scroll pacing.
    */
-  scrollTrackVh: 500,
+  scrollTrackVh: 330,
 
-  /** GSAP ScrollTrigger scrub lag in seconds (1 = smooth 1s catch-up) */
-  scrubSeconds: 1,
+  /** GSAP ScrollTrigger scrub lag in seconds */
+  scrubSeconds: 0.55,
 
-  /** Lenis inertial smooth-scroll duration in seconds */
-  lenisDuration: 1.15,
+  /** Lenis inertial smooth-scroll duration & wheel responsiveness */
+  lenisDuration: 0.9,
+  wheelMultiplier: 1.45,
 };
 
 export interface NeuralBranchItem {
   id: string;
   navLabel: string;
   side: 'left' | 'right';
-  /** Normalized scroll progress [0..1] when this branch starts drawing */
   drawStart: number;
-  /** Normalized scroll progress [0..1] when this branch finishes drawing */
   drawEnd: number;
-  /** Target scroll progress [0..1] when clicking its sticky nav anchor */
   anchorProgress: number;
-  /** Y coordinate in the 1600-unit virtual SVG height */
   nodeY: number;
-  /** Junction Y on the central trunk */
   trunkY: number;
-  /** Existing site section content */
   eyebrow: string;
   title: string;
   description: string;
@@ -72,27 +65,27 @@ export const NEURAL_BRANCHES: NeuralBranchItem[] = [
     id: 'pipeline',
     navLabel: 'Pipeline',
     side: 'left',
-    drawStart: 0.28,
-    drawEnd: 0.36,
-    anchorProgress: 0.41,
-    trunkY: 525,
-    nodeY: 555,
+    drawStart: 0.25,
+    drawEnd: 0.34,
+    anchorProgress: 0.39,
+    trunkY: 540,
+    nodeY: 570,
     eyebrow: '01 · Linear Discovery Pipeline',
     title: 'GEO Data, XGBoost, SHAP & Docking',
     description:
       "Explore Alzheimer's gene-expression data, train XGBoost models on NCBI GEO cohorts, and dock candidate molecules against 3D protein structures.",
-    ctaLabel: 'Open Dataset',
-    targetTab: 'dataset',
+    ctaLabel: 'Run Analysis',
+    targetTab: 'analyze',
   },
   {
     id: 'workflow',
     navLabel: 'Workflow',
     side: 'right',
-    drawStart: 0.39,
-    drawEnd: 0.47,
-    anchorProgress: 0.52,
-    trunkY: 695,
-    nodeY: 725,
+    drawStart: 0.36,
+    drawEnd: 0.45,
+    anchorProgress: 0.50,
+    trunkY: 705,
+    nodeY: 735,
     eyebrow: '02 · Step-by-Step Narrative',
     title: 'How NeuroLens Connects ML to Biology',
     description:
@@ -104,11 +97,11 @@ export const NEURAL_BRANCHES: NeuralBranchItem[] = [
     id: 'why-exists',
     navLabel: 'Explainability',
     side: 'left',
-    drawStart: 0.50,
-    drawEnd: 0.58,
-    anchorProgress: 0.63,
-    trunkY: 865,
-    nodeY: 895,
+    drawStart: 0.47,
+    drawEnd: 0.56,
+    anchorProgress: 0.61,
+    trunkY: 870,
+    nodeY: 900,
     eyebrow: '03 · Beyond Black-Box ML',
     title: 'Classification without explanation is incomplete science.',
     description:
@@ -120,9 +113,9 @@ export const NEURAL_BRANCHES: NeuralBranchItem[] = [
     id: 'researchers',
     navLabel: 'Researchers',
     side: 'right',
-    drawStart: 0.61,
-    drawEnd: 0.69,
-    anchorProgress: 0.74,
+    drawStart: 0.58,
+    drawEnd: 0.67,
+    anchorProgress: 0.72,
     trunkY: 1035,
     nodeY: 1065,
     eyebrow: '04 · Built for Researchers',
@@ -136,17 +129,17 @@ export const NEURAL_BRANCHES: NeuralBranchItem[] = [
     id: 'future-scope',
     navLabel: 'Future Scope',
     side: 'left',
-    drawStart: 0.72,
-    drawEnd: 0.80,
-    anchorProgress: 0.85,
-    trunkY: 1205,
-    nodeY: 1235,
+    drawStart: 0.69,
+    drawEnd: 0.78,
+    anchorProgress: 0.83,
+    trunkY: 1200,
+    nodeY: 1230,
     eyebrow: '05 · Product Vision Roadmap',
     title: 'Where This Is Headed — Future Scope',
     description:
       "Produces a molecular profile — not a diagnosis — paving the way for early staging, longitudinal multi-omic cohorts, and in-silico hypotheses.",
-    ctaLabel: 'Explore Docking',
-    targetTab: 'docking',
+    ctaLabel: 'Explore Brain Atlas',
+    targetTab: 'brain',
   },
 ];
 
@@ -156,6 +149,6 @@ export const NEURAL_FINAL_CTA = {
   anchorProgress: 1.0,
   title: "Explore Alzheimer's Molecular Profiles.",
   description:
-    'Launch NeuroLens Analytics with real NCBI GEO datasets (GSE63063, GSE1297, GSE5281) or drop in your experimental matrix.',
+    'Launch NeuroLens Analytics with real NCBI GEO datasets (GSE63063, GSE1297, GSE5281) or explore the interactive 3D Brain Atlas.',
   buttonLabel: 'Open Workbench →',
 };

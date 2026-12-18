@@ -46,7 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       className={`sticky top-[33px] z-40 px-4 sm:px-6 lg:px-8 py-2.5 transition-colors border-b ${
         isWorkspace
           ? 'bg-white border-slate-200 text-slate-900 shadow-2xs'
-          : 'bg-[#3B5DBF] border-[#3B5DBF]/40 text-white shadow-sm'
+          : 'bg-[#F0EAD6]/95 border-[#14120f] text-[#14120f] backdrop-blur-md'
       }`}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
@@ -59,27 +59,27 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`p-2 rounded-xl border transition-colors ${
               isWorkspace
                 ? 'bg-sky-100 border-sky-200 text-sky-800'
-                : 'bg-white/15 border-white/30 text-white'
+                : 'bg-[#DBE9FA] border-[#1591EA]/40 text-[#1591EA]'
             }`}
           >
             <Dna className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className={`text-base font-bold tracking-tight block leading-none ${isWorkspace ? 'text-slate-900' : 'text-white'}`}>
+              <span className={`text-base font-bold tracking-tight block leading-none ${isWorkspace ? 'text-slate-900' : 'text-[#14120f]'}`}>
                 NeuroLens
               </span>
               <span
                 className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase border ${
                   isWorkspace
                     ? 'bg-sky-50 border-sky-200 text-sky-800'
-                    : 'bg-white/20 border-white/30 text-white'
+                    : 'bg-[#DBE9FA] border-[#1591EA]/40 text-[#14120f]'
                 }`}
               >
                 RUO Platform
               </span>
             </div>
-            <span className={`text-[10px] font-mono ${isWorkspace ? 'text-slate-500' : 'text-sky-100'}`}>
+            <span className={`text-[10px] font-mono ${isWorkspace ? 'text-slate-500' : 'text-[#14120f]/70'}`}>
               Alzheimer&apos;s Gene &amp; Docking Platform
             </span>
           </div>
@@ -87,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Search Tool Bar */}
         <div className="flex-1 max-w-md relative hidden sm:block">
-          <Search className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${isWorkspace ? 'text-slate-400' : 'text-sky-200'}`} />
+          <Search className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${isWorkspace ? 'text-slate-400' : 'text-[#1591EA]'}`} />
           <input
             type="text"
             value={searchQuery}
@@ -97,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`w-full text-xs pl-8 pr-3 py-1.5 rounded-xl border transition-all focus:outline-none ${
               isWorkspace
                 ? 'bg-slate-50 border-slate-200 text-slate-800 focus:bg-white focus:border-sky-500'
-                : 'bg-white/15 border-white/25 text-white placeholder:text-sky-200/80 focus:bg-white/25 focus:border-white'
+                : 'bg-[#FAF6EE] border-[#14120f]/30 text-[#14120f] placeholder:text-[#14120f]/50 focus:bg-white focus:border-[#1591EA]'
             }`}
           />
         </div>
@@ -107,10 +107,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           className={`hidden lg:flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-mono border shrink-0 ${
             isWorkspace
               ? 'bg-slate-50 border-slate-200 text-slate-700'
-              : 'bg-white/10 border-white/20 text-white'
+              : 'bg-[#FAF6EE] border-[#14120f]/30 text-[#14120f]'
           }`}
         >
-          <Database className={`w-3.5 h-3.5 ${isWorkspace ? 'text-sky-600' : 'text-sky-200'}`} />
+          <Database className={`w-3.5 h-3.5 ${isWorkspace ? 'text-sky-600' : 'text-[#1591EA]'}`} />
           <span className="font-semibold">NCBI Dataset:</span>
           <select
             value={state.datasetMeta.accessionId}
@@ -118,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`font-bold text-xs p-1 rounded border cursor-pointer ${
               isWorkspace
                 ? 'bg-white text-slate-900 border-slate-300'
-                : 'bg-[#2C489D] text-white border-sky-400/40'
+                : 'bg-[#DBE9FA] text-[#14120f] border-[#1591EA]/40'
             }`}
           >
             <option value="GSE63063">GSE63063 (Blood PBMCs - 100 samples)</option>
@@ -135,9 +135,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSelectNCBIDataset(state.datasetMeta.accessionId);
                 handleNavigate('workspace');
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition-all shadow-sm hover:opacity-95 bg-white text-[#3B5DBF] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold transition-all shadow-sm hover:opacity-95 bg-[#1591EA] text-white cursor-pointer"
             >
-              <Play className="w-3.5 h-3.5 fill-[#3B5DBF]" />
+              <Play className="w-3.5 h-3.5 fill-white" />
               <span>Open Workbench</span>
             </button>
           ) : (

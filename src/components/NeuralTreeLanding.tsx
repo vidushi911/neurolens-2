@@ -18,95 +18,98 @@ interface NeuralTreeLandingProps {
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const rangeProgress = (p: number, start: number, end: number) =>
-  clamp01((p - start) / Math.max(0.0001, end - start));
+  smoothstep(clamp01((p - start) / Math.max(0.0001, end - start)));
 
 // ============================================================================
-// DESKTOP DOODLE BRAIN + NEURAL TREE PATHS (1000 x 1600 viewBox)
+// DESKTOP LARGE DOODLE BRAIN + NEURAL TREE PATHS (1000 x 1600 viewBox)
+// Brain spans x: 270..730 (460px wide!) and y: 45..365 for bold visual presence
 // ============================================================================
 const DESKTOP_BRAIN_LOBE_PATHS = [
   // Left cerebral hemisphere outer doodle contour
-  'M 500 76 C 454 64, 404 78, 376 108 C 338 120, 318 156, 330 194 C 318 232, 344 270, 386 274 C 406 296, 444 300, 474 282 C 486 288, 494 284, 500 274',
-  // Right cerebral hemisphere outer doodle contour (subtle organic asymmetry)
-  'M 500 76 C 546 66, 598 80, 624 110 C 662 122, 682 158, 670 196 C 682 234, 656 272, 614 274 C 594 296, 556 298, 526 282 C 514 288, 506 284, 500 274',
+  'M 500 50 C 440 36, 376 54, 340 94 C 292 110, 266 158, 282 206 C 268 256, 302 304, 356 308 C 382 336, 430 340, 468 318 C 482 326, 493 320, 500 308',
+  // Right cerebral hemisphere outer doodle contour
+  'M 500 50 C 560 38, 626 56, 660 96 C 708 112, 734 160, 718 208 C 732 258, 698 306, 644 308 C 618 336, 570 338, 532 318 C 518 326, 507 320, 500 308',
   // Left cerebellum puff
-  'M 420 278 C 414 310, 450 326, 486 306',
+  'M 398 314 C 390 354, 438 372, 482 348',
   // Right cerebellum puff
-  'M 580 278 C 586 310, 550 326, 514 306',
+  'M 602 314 C 610 354, 562 372, 518 348',
   // Brainstem funnel lines
-  'M 482 280 C 488 304, 493 324, 495 344',
-  'M 518 280 C 512 304, 507 324, 505 344',
+  'M 476 316 C 484 344, 490 368, 494 388',
+  'M 524 316 C 516 344, 510 368, 506 388',
 ];
 
 const DESKTOP_BRAIN_GYRI_DOODLES = [
   // Central midline fissure
-  'M 500 80 C 498 140, 503 210, 500 272',
+  'M 500 56 C 497 132, 504 222, 500 306',
   // Left cortical squiggly gyri doodles
-  'M 492 108 C 454 98, 422 114, 408 142 C 398 160, 412 178, 434 176',
-  'M 442 104 C 432 124, 446 144, 470 144',
-  'M 382 138 C 358 148, 354 178, 376 194 C 392 204, 404 196, 408 184',
-  'M 484 186 C 450 182, 424 202, 414 228 C 406 246, 422 258, 442 252',
-  'M 366 218 C 358 242, 376 262, 402 258',
-  'M 434 292 C 450 298, 466 296, 478 290',
+  'M 490 92 C 442 78, 400 100, 382 136 C 370 160, 388 184, 416 180',
+  'M 426 86 C 412 114, 432 140, 462 140',
+  'M 348 130 C 316 144, 312 184, 340 204 C 362 218, 378 206, 382 192',
+  'M 480 194 C 436 190, 404 214, 390 248 C 380 272, 400 288, 426 280',
+  'M 328 236 C 318 266, 342 292, 374 288',
+  'M 416 330 C 436 338, 456 336, 472 328',
   // Right cortical squiggly gyri doodles
-  'M 508 108 C 546 98, 578 114, 592 142 C 602 160, 588 178, 566 176',
-  'M 558 104 C 568 124, 554 144, 530 144',
-  'M 618 138 C 642 148, 646 178, 624 194 C 608 204, 596 196, 592 184',
-  'M 516 186 C 550 182, 576 202, 586 228 C 594 246, 578 258, 558 252',
-  'M 634 218 C 642 242, 624 262, 598 258',
-  'M 566 292 C 550 298, 534 296, 522 290',
+  'M 510 92 C 558 78, 600 100, 618 136 C 630 160, 612 184, 584 180',
+  'M 574 86 C 588 114, 568 140, 538 140',
+  'M 652 130 C 684 144, 688 184, 660 204 C 638 218, 622 206, 618 192',
+  'M 520 194 C 564 190, 596 214, 610 248 C 620 272, 600 288, 574 280',
+  'M 672 236 C 682 266, 658 292, 626 288',
+  'M 584 330 C 564 338, 544 336, 528 328',
 ];
 
 const DESKTOP_TRUNK_PATHS = [
-  'M 500 340 C 492 490, 509 660, 498 830 C 489 1010, 507 1190, 500 1375',
-  'M 504 342 C 511 500, 495 670, 504 840 C 512 1020, 495 1198, 500 1375',
+  'M 500 384 C 491 530, 510 695, 498 860 C 488 1030, 508 1205, 500 1375',
+  'M 505 386 C 513 540, 495 705, 505 870 C 514 1040, 495 1212, 500 1375',
 ];
 
 const DESKTOP_BRANCH_PATHS = [
-  { main: 'M 498 525 C 454 510, 412 570, 365 555', twig: 'M 426 547 C 406 530, 392 528, 378 532', nodeX: 365, nodeY: 555 },
-  { main: 'M 502 695 C 548 680, 586 740, 635 725', twig: 'M 572 714 C 590 694, 606 692, 622 698', nodeX: 635, nodeY: 725 },
-  { main: 'M 498 865 C 452 878, 414 882, 368 895', twig: 'M 426 880 C 406 902, 392 914, 380 920', nodeX: 368, nodeY: 895 },
-  { main: 'M 502 1035 C 546 1022, 586 1080, 632 1065', twig: 'M 572 1054 C 592 1072, 608 1082, 620 1088', nodeX: 632, nodeY: 1065 },
-  { main: 'M 498 1205 C 456 1192, 416 1250, 372 1235', twig: 'M 428 1222 C 408 1204, 394 1202, 382 1206', nodeX: 372, nodeY: 1235 },
+  { main: 'M 498 540 C 446 524, 396 588, 342 570', twig: 'M 414 562 C 390 542, 374 540, 356 544', nodeX: 342, nodeY: 570 },
+  { main: 'M 502 705 C 554 688, 602 752, 658 735', twig: 'M 586 724 C 608 702, 626 700, 644 706', nodeX: 658, nodeY: 735 },
+  { main: 'M 498 870 C 444 886, 396 888, 344 900', twig: 'M 414 886 C 390 910, 374 922, 358 928', nodeX: 344, nodeY: 900 },
+  { main: 'M 502 1035 C 554 1020, 602 1082, 656 1065', twig: 'M 586 1054 C 608 1074, 626 1084, 642 1090', nodeX: 656, nodeY: 1065 },
+  { main: 'M 498 1200 C 448 1186, 398 1248, 346 1230', twig: 'M 416 1218 C 392 1198, 376 1196, 360 1200', nodeX: 346, nodeY: 1230 },
 ];
 
 // ============================================================================
-// MOBILE DOODLE BRAIN + SINGLE-SIDE NEURAL TREE PATHS (400 x 1600 viewBox)
+// MOBILE LARGE DOODLE BRAIN + SINGLE-SIDE NEURAL TREE PATHS (400 x 1600 viewBox)
 // ============================================================================
 const MOBILE_BRAIN_LOBE_PATHS = [
-  'M 200 66 C 160 56, 118 68, 94 94 C 62 104, 46 136, 56 168 C 46 202, 68 234, 104 238 C 122 256, 154 260, 178 244 C 188 248, 195 245, 200 237',
-  'M 200 66 C 240 58, 282 70, 306 96 C 338 106, 354 138, 344 170 C 354 204, 332 236, 296 238 C 278 256, 246 258, 222 244 C 212 248, 205 245, 200 237',
-  'M 134 242 C 128 268, 158 282, 188 264',
-  'M 266 242 C 272 268, 242 282, 212 264',
-  'M 184 244 C 190 264, 194 282, 196 300',
-  'M 216 244 C 210 264, 206 282, 204 300',
+  'M 200 52 C 154 40, 104 54, 76 86 C 38 98, 20 138, 32 178 C 20 218, 46 256, 88 260 C 110 282, 146 286, 174 268 C 186 274, 194 270, 200 260',
+  'M 200 52 C 246 42, 296 56, 324 88 C 362 100, 380 140, 368 180 C 380 220, 354 258, 312 260 C 290 282, 254 284, 226 268 C 214 274, 206 270, 200 260',
+  'M 124 266 C 116 296, 152 312, 186 292',
+  'M 276 266 C 284 296, 248 312, 214 292',
+  'M 182 268 C 188 292, 192 312, 195 332',
+  'M 218 268 C 212 292, 208 312, 205 332',
 ];
 
 const MOBILE_BRAIN_GYRI_DOODLES = [
-  'M 200 70 C 198 120, 203 180, 200 236',
-  'M 193 94 C 160 86, 134 100, 122 124 C 114 140, 126 154, 144 152',
-  'M 150 92 C 142 108, 154 126, 174 126',
-  'M 100 120 C 80 128, 76 154, 96 168 C 110 176, 120 170, 122 160',
-  'M 186 162 C 158 158, 136 176, 128 198 C 122 214, 134 224, 152 218',
-  'M 86 190 C 80 210, 96 226, 118 224',
-  'M 207 94 C 240 86, 266 100, 278 124 C 286 140, 274 154, 256 152',
-  'M 250 92 C 258 108, 246 126, 226 126',
-  'M 300 120 C 320 128, 324 154, 304 168 C 290 176, 280 170, 278 160',
-  'M 214 162 C 242 158, 264 176, 272 198 C 278 214, 266 224, 248 218',
-  'M 314 190 C 320 210, 304 226, 282 224',
+  'M 200 58 C 197 118, 203 190, 200 258',
+  'M 192 86 C 154 76, 122 92, 108 122 C 98 142, 112 160, 134 156',
+  'M 142 84 C 132 104, 146 124, 170 124',
+  'M 82 118 C 58 128, 54 160, 78 176 C 94 186, 106 178, 110 166',
+  'M 184 168 C 150 164, 124 184, 114 210 C 106 230, 122 242, 144 236',
+  'M 66 202 C 58 226, 78 246, 104 244',
+  'M 208 86 C 246 76, 278 92, 292 122 C 302 142, 288 160, 266 156',
+  'M 258 84 C 268 104, 254 124, 230 124',
+  'M 318 118 C 342 128, 346 160, 322 176 C 306 186, 294 178, 290 166',
+  'M 216 168 C 250 164, 276 184, 286 210 C 294 230, 278 242, 256 236',
+  'M 334 202 C 342 226, 322 246, 296 244',
 ];
 
 const MOBILE_TRUNK_PATHS = [
-  'M 200 298 C 190 368, 52 356, 44 432 C 38 660, 48 1020, 44 1375',
-  'M 204 300 C 195 372, 57 360, 48 436 C 43 668, 53 1028, 44 1375',
+  'M 200 330 C 188 400, 50 388, 42 465 C 36 680, 46 1030, 42 1375',
+  'M 205 332 C 194 404, 55 392, 46 470 C 41 688, 51 1038, 42 1375',
 ];
 
 const MOBILE_BRANCH_PATHS = [
-  { main: 'M 44 525 C 62 520, 76 558, 94 555', twig: 'M 66 544 C 76 534, 84 532, 90 535', nodeX: 94, nodeY: 555 },
-  { main: 'M 44 695 C 64 688, 76 730, 94 725', twig: 'M 68 714 C 78 702, 86 700, 90 704', nodeX: 94, nodeY: 725 },
-  { main: 'M 44 865 C 62 874, 78 886, 94 895', twig: 'M 68 882 C 78 898, 86 906, 90 912', nodeX: 94, nodeY: 895 },
-  { main: 'M 44 1035 C 64 1030, 76 1070, 94 1065', twig: 'M 68 1054 C 78 1042, 86 1040, 90 1044', nodeX: 94, nodeY: 1065 },
-  { main: 'M 44 1205 C 62 1214, 78 1228, 94 1235', twig: 'M 68 1224 C 78 1240, 86 1248, 90 1254', nodeX: 94, nodeY: 1235 },
+  { main: 'M 42 540 C 60 534, 74 574, 92 570', twig: 'M 64 558 C 74 548, 82 546, 88 549', nodeX: 92, nodeY: 570 },
+  { main: 'M 42 705 C 62 698, 74 740, 92 735', twig: 'M 66 724 C 76 712, 84 710, 88 714', nodeX: 92, nodeY: 735 },
+  { main: 'M 42 870 C 60 880, 76 892, 92 900', twig: 'M 66 888 C 76 904, 84 912, 88 918', nodeX: 92, nodeY: 900 },
+  { main: 'M 42 1035 C 62 1030, 74 1070, 92 1065', twig: 'M 66 1054 C 76 1042, 84 1040, 88 1044', nodeX: 92, nodeY: 1065 },
+  { main: 'M 42 1200 C 60 1210, 76 1224, 92 1230', twig: 'M 66 1220 C 76 1236, 84 1244, 88 1250', nodeX: 92, nodeY: 1230 },
 ];
 
 export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
@@ -157,7 +160,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
 
   /**
    * Master scene updater driven by ONE normalized progress value [0 .. 1].
-   * Animates only SVG stroke-dashoffset, transform, and opacity.
+   * Uses smoothstep/cubic easing across every stage for buttery motion.
    */
   const applySceneProgress = useCallback((p: number) => {
     const progress = clamp01(p);
@@ -168,24 +171,23 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
 
     // Brain intro hint fades smoothly as user scrolls into trunk growth
     if (brainIntroTextRef.current) {
-      const introFade = 1 - rangeProgress(progress, 0.14, 0.25);
-      const introLift = rangeProgress(progress, 0.14, 0.25) * -16;
-      brainIntroTextRef.current.style.opacity = String(introFade);
-      brainIntroTextRef.current.style.transform = `translate3d(0, ${introLift.toFixed(1)}px, 0)`;
+      const fadeT = rangeProgress(progress, 0.12, 0.23);
+      brainIntroTextRef.current.style.opacity = String(1 - fadeT);
+      brainIntroTextRef.current.style.transform = `translate3d(0, ${(-fadeT * 18).toFixed(1)}px, 0)`;
     }
 
-    // Stage 2: Doodle Brain expands smoothly (0.90 -> 1.08 -> 1.00) and draws cortical doodles
-    const expandUp = rangeProgress(progress, 0.02, 0.16);
-    const settleDown = rangeProgress(progress, 0.19, 0.28);
-    const brainScale = 0.90 + expandUp * 0.18 - settleDown * 0.08;
-    const lobeDraw = 0.65 + 0.35 * rangeProgress(progress, 0.00, 0.14);
-    const sparkOpacity = rangeProgress(progress, 0.06, 0.20);
+    // Stage 2: Bigger, smoother Doodle Brain expansion (0.86 -> 1.24 -> 1.04)
+    const expandUp = rangeProgress(progress, 0.01, 0.15);
+    const settleDown = rangeProgress(progress, 0.17, 0.27);
+    const brainScale = 0.86 + expandUp * 0.38 - settleDown * 0.20;
+    const lobeDraw = 0.70 + 0.30 * rangeProgress(progress, 0.00, 0.12);
+    const sparkOpacity = rangeProgress(progress, 0.04, 0.18);
 
-    // Stage 3: Trunk draws downward from doodle brainstem
-    const trunkDraw = rangeProgress(progress, 0.18, 0.88);
+    // Stage 3: Main trunk draws smoothly downward from doodle brainstem
+    const trunkDraw = rangeProgress(progress, 0.14, 0.86);
 
-    // Smooth camera pan so larger doodle brain, branches & bottom CTA sit comfortably in view
-    const panProgress = rangeProgress(progress, 0.20, 1.0);
+    // Eased camera pan starting smoothly as brain expands into trunk
+    const panProgress = smoothstep(clamp01((progress - 0.15) / 0.83));
     const viewportH = stickyViewportRef.current?.clientHeight || window.innerHeight;
 
     const updateVariant = (
@@ -212,7 +214,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
         if (stageH > 0) {
           const maxPan = Math.max(0, stageH - viewportH + 140);
           const panY = panProgress * maxPan;
-          panEl.style.transform = `translate3d(0, ${-panY}px, 0)`;
+          panEl.style.transform = `translate3d(0, ${-panY.toFixed(2)}px, 0)`;
         }
       }
 
@@ -232,12 +234,11 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
         path.style.strokeDashoffset = String(1 - lobeDraw);
       });
 
-      // Stagger cortical gyri doodle lines cleanly during Stage 1->2
       gyriList.forEach((path, idx) => {
         if (!path) return;
-        const start = 0.01 + idx * 0.012;
+        const start = 0.01 + idx * 0.01;
         const end = start + 0.10;
-        const gyriVal = 0.30 + 0.70 * rangeProgress(progress, start, end);
+        const gyriVal = 0.35 + 0.65 * rangeProgress(progress, start, end);
         path.style.strokeDashoffset = String(1 - gyriVal);
       });
 
@@ -264,7 +265,9 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
           twigPath.style.strokeDashoffset = String(1 - twigDraw);
         }
 
-        const nodePop = rangeProgress(progress, branch.drawEnd - 0.015, branch.drawEnd + 0.015);
+        const nodePop = easeOutCubic(
+          clamp01((progress - (branch.drawEnd - 0.015)) / 0.03)
+        );
         const nodeGroup = nodeList[idx];
         const coords = branchCoords[idx];
         if (nodeGroup && coords) {
@@ -276,8 +279,9 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
           );
         }
 
-        // Content fades & slides in ONLY AFTER branch finishes drawing
-        const cardReveal = rangeProgress(progress, branch.drawEnd, branch.drawEnd + 0.045);
+        const cardReveal = easeOutCubic(
+          clamp01((progress - branch.drawEnd) / 0.05)
+        );
         const slideY = (1 - cardReveal) * 20;
         const cardEl = cardList[idx];
         if (cardEl) {
@@ -288,9 +292,9 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
       });
 
       // Terminal soma & Final CTA
-      const terminalPop = rangeProgress(progress, 0.87, 0.91);
+      const terminalPop = easeOutCubic(clamp01((progress - 0.82) / 0.05));
       if (terminalNode) {
-        const tx = isDesktop ? 500 : 44;
+        const tx = isDesktop ? 500 : 42;
         const ty = 1375;
         const ts = 0.3 + terminalPop * 0.7;
         terminalNode.style.opacity = String(terminalPop);
@@ -300,7 +304,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
         );
       }
 
-      const ctaReveal = rangeProgress(progress, 0.89, 0.96);
+      const ctaReveal = easeOutCubic(clamp01((progress - 0.84) / 0.08));
       const ctaY = (1 - ctaReveal) * 20;
       if (ctaEl) {
         ctaEl.style.opacity = String(ctaReveal);
@@ -317,7 +321,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
       desktopBrainGroupRef.current,
       desktopBrainSparkRef.current,
       500,
-      190,
+      200,
       desktopBrainLobeRefs.current,
       desktopBrainGyriRefs.current,
       desktopTrunkRefs.current,
@@ -337,7 +341,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
       mobileBrainGroupRef.current,
       mobileBrainSparkRef.current,
       200,
-      170,
+      180,
       mobileBrainLobeRefs.current,
       mobileBrainGyriRefs.current,
       mobileTrunkRefs.current,
@@ -359,7 +363,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Setup Lenis inertial smooth scroll + GSAP ScrollTrigger scrub: 1
+  // Setup Lenis with higher wheelMultiplier for effortless, smooth scrolling
   useEffect(() => {
     if (reducedMotion) {
       applySceneProgress(1);
@@ -368,8 +372,10 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
 
     const lenis = new Lenis({
       duration: NEURAL_TREE_CONFIG.lenisDuration,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      easing: (t) => 1 - Math.pow(1 - t, 3.2),
       smoothWheel: true,
+      wheelMultiplier: NEURAL_TREE_CONFIG.wheelMultiplier,
+      touchMultiplier: 1.4,
     });
     lenisRef.current = lenis;
 
@@ -413,57 +419,23 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
     };
   }, [reducedMotion, applySceneProgress]);
 
-  const scrollToAnchor = useCallback(
-    (id: string, anchorProgress: number) => {
-      if (reducedMotion) {
-        const el = document.getElementById(`static-${id}`);
-        el?.scrollIntoView({ behavior: 'auto', block: 'center' });
-        return;
-      }
-
-      const trackEl = scrollTrackRef.current;
-      if (!trackEl) return;
-
-      const trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
-      const scrollable = Math.max(1, trackEl.offsetHeight - window.innerHeight);
-      const targetY = trackTop + clamp01(anchorProgress) * scrollable;
-
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(targetY, { duration: 1.2 });
-      } else {
-        window.scrollTo({ top: targetY, behavior: 'smooth' });
-      }
-    },
-    [reducedMotion]
-  );
-
-  const anchorLinks = [
-    { id: 'brain-top', label: 'Brain', progress: 0.08 },
-    ...NEURAL_BRANCHES.map((b) => ({
-      id: b.id,
-      label: b.navLabel,
-      progress: b.anchorProgress,
-    })),
-    { id: NEURAL_FINAL_CTA.id, label: NEURAL_FINAL_CTA.navLabel, progress: NEURAL_FINAL_CTA.anchorProgress },
-  ];
-
   // Reduced-motion static fallback
   if (reducedMotion) {
     return (
       <section
-        className="py-16 px-4 sm:px-6 font-sans border-t border-slate-200"
+        className="py-16 px-4 sm:px-6 font-sans border-t border-[#14120f]"
         style={{ backgroundColor: NEURAL_TREE_CONFIG.backgroundColor }}
       >
         <div className="max-w-4xl mx-auto space-y-10">
           <div id="static-brain-top" className="text-center space-y-4">
-            <svg viewBox="300 50 400 300" className="w-72 sm:w-96 mx-auto" aria-hidden="true">
+            <svg viewBox="250 30 500 350" className="w-80 sm:w-[440px] mx-auto" aria-hidden="true">
               {DESKTOP_BRAIN_LOBE_PATHS.map((d, idx) => (
                 <path
                   key={`st-lobe-${idx}`}
                   d={d}
                   fill={idx < 2 ? NEURAL_TREE_CONFIG.colors.doodleFill : idx < 4 ? NEURAL_TREE_CONFIG.colors.cerebellumFill : 'none'}
                   stroke={NEURAL_TREE_CONFIG.colors.trunkPrimary}
-                  strokeWidth="3"
+                  strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -474,30 +446,40 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                   d={d}
                   fill="none"
                   stroke={idx % 2 === 0 ? NEURAL_TREE_CONFIG.colors.branchStroke : NEURAL_TREE_CONFIG.colors.twigStroke}
-                  strokeWidth="2.2"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                 />
               ))}
             </svg>
-            <h2 className="text-3xl font-bold text-slate-900">{NEURAL_BRAIN_INTRO.title}</h2>
+            <h2
+              className="text-3xl font-normal text-[#14120f]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              {NEURAL_BRAIN_INTRO.title}
+            </h2>
           </div>
 
-          <div className="space-y-6 border-l-2 border-[#6482D6]/50 pl-6">
+          <div className="space-y-6 border-l-2 border-[#1591EA]/60 pl-6">
             {NEURAL_BRANCHES.map((branch) => (
               <div
                 key={branch.id}
                 id={`static-${branch.id}`}
-                className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2.5 relative"
+                className="p-6 rounded-2xl bg-[#FAF6EE] border border-[#14120f]/25 shadow-xs space-y-2.5 relative"
               >
-                <span className="absolute -left-[31px] top-6 w-3 h-3 rounded-full bg-[#3B5DBF] ring-4 ring-sky-200" />
-                <span className="text-xs font-mono font-bold text-[#3B5DBF] uppercase tracking-wider">
+                <span className="absolute -left-[31px] top-6 w-3 h-3 rounded-full bg-[#1591EA] ring-4 ring-[#DBE9FA]" />
+                <span className="text-xs font-mono font-bold text-[#1591EA] uppercase tracking-wider">
                   {branch.eyebrow}
                 </span>
-                <h3 className="text-xl font-bold text-slate-900">{branch.title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{branch.description}</p>
+                <h3
+                  className="text-xl font-normal text-[#14120f]"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
+                  {branch.title}
+                </h3>
+                <p className="text-sm text-[#14120f]/80 leading-relaxed">{branch.description}</p>
                 <button
                   onClick={() => onOpenWorkbench(branch.targetTab)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3B5DBF] hover:underline pt-1 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1591EA] hover:underline pt-1 cursor-pointer"
                 >
                   <span>{branch.ctaLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -508,13 +490,18 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
 
           <div
             id={`static-${NEURAL_FINAL_CTA.id}`}
-            className="p-8 rounded-3xl bg-white border border-slate-200 shadow-2xs text-center space-y-4"
+            className="p-8 rounded-2xl bg-[#FAF6EE] border border-[#14120f] text-center space-y-4"
           >
-            <h2 className="text-3xl font-bold text-slate-900">{NEURAL_FINAL_CTA.title}</h2>
-            <p className="text-base text-slate-600 max-w-xl mx-auto">{NEURAL_FINAL_CTA.description}</p>
+            <h2
+              className="text-3xl font-normal text-[#14120f]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              {NEURAL_FINAL_CTA.title}
+            </h2>
+            <p className="text-base text-[#14120f]/80 max-w-xl mx-auto">{NEURAL_FINAL_CTA.description}</p>
             <button
               onClick={() => onOpenWorkbench('overview')}
-              className="px-8 py-4 font-bold rounded-2xl text-sm shadow-sm text-white bg-[#3B5DBF] cursor-pointer"
+              className="px-8 py-4 font-bold rounded-xl text-sm shadow-sm text-white bg-[#1591EA] cursor-pointer"
             >
               {NEURAL_FINAL_CTA.buttonLabel}
             </button>
@@ -528,39 +515,17 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
     <section
       ref={scrollTrackRef}
       aria-label="Neural tree discovery architecture"
-      className="relative w-full font-sans border-t border-slate-200 doodle-grid-pattern-light"
+      className="relative w-full font-sans"
       style={{
         height: `${NEURAL_TREE_CONFIG.scrollTrackVh}vh`,
         backgroundColor: NEURAL_TREE_CONFIG.backgroundColor,
       }}
     >
-      {/* Sticky Minimal Anchor Nav for Branch Navigation (Soft Original Palette, No Gradients) */}
-      <div className="sticky top-[89px] z-30 flex justify-center px-3 pt-3 pointer-events-none">
-        <nav
-          aria-label="Neural tree branch links"
-          className="pointer-events-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200 shadow-xs overflow-x-auto max-w-full"
-        >
-          {anchorLinks.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToAnchor(item.id, item.progress);
-              }}
-              className="px-3 py-1 rounded-full text-xs font-semibold text-slate-600 hover:text-[#3B5DBF] hover:bg-[#D6EFFA] transition-colors whitespace-nowrap shrink-0"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </div>
-
-      {/* Subtle flat progress bar along the sticky section */}
+      {/* Subtle flat progress bar along the sticky section (No Brain/Anchor bar at top) */}
       <div className="sticky top-[89px] z-30 h-[2px] w-full pointer-events-none">
         <div
           ref={progressBarRef}
-          className="h-full w-full origin-left bg-[#6482D6]"
+          className="h-full w-full origin-left bg-[#1591EA]"
           style={{ transform: 'scaleX(0)' }}
         />
       </div>
@@ -571,51 +536,46 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
         className="sticky top-[89px] h-[calc(100vh-89px)] w-full overflow-hidden"
       >
         {/* ================================================================
-            DESKTOP NEURAL TREE STAGE (Large Doodle Brain -> Trunk -> Branches)
+            DESKTOP NEURAL TREE STAGE (Bigger Doodle Brain -> Trunk -> Branches)
            ================================================================ */}
         <div className="hidden md:flex justify-center w-full h-full px-4">
-          <div ref={desktopPanRef} className="w-full max-w-[1040px] will-change-transform">
+          <div ref={desktopPanRef} className="w-full max-w-[1220px] will-change-transform">
             <div ref={desktopStageRef} className="relative w-full aspect-[10/16]">
               {/* Brain Section Caption & Scroll Hint below the large doodle brain */}
               <div
                 ref={brainIntroTextRef}
                 id="brain-top"
-                className="absolute inset-x-0 top-[22.8%] flex flex-col items-center text-center px-4 pointer-events-none z-20"
+                className="absolute inset-x-0 top-[24.8%] flex flex-col items-center text-center px-4 pointer-events-none z-20"
               >
-                <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-[#D6EFFA] text-[#2C489D] border border-[#93C5FD] mb-2.5">
-                  <Brain className="w-4 h-4 text-[#3B5DBF]" />
+                <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-[#DBE9FA] text-[#14120f] border border-[#1591EA]/40 mb-2.5">
+                  <Brain className="w-4 h-4 text-[#1591EA]" />
                   <span>{NEURAL_BRAIN_INTRO.badge}</span>
                 </div>
-                <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight">
+                <h2
+                  className="text-2xl lg:text-4xl font-normal text-[#14120f] tracking-tight"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
                   {NEURAL_BRAIN_INTRO.title}
                 </h2>
-                <p className="text-sm lg:text-base text-slate-600 mt-1.5 flex items-center gap-2">
+                <p className="text-sm lg:text-base text-[#14120f]/75 mt-2 flex items-center gap-2">
                   <span>{NEURAL_BRAIN_INTRO.subtitle}</span>
-                  <ArrowDown className="w-4 h-4 text-[#5B7AD1] animate-bounce" />
+                  <ArrowDown className="w-4 h-4 text-[#1591EA] animate-bounce" />
                 </p>
               </div>
 
-              {/* Single Desktop Neural Doodle SVG (Soft Flat Colors, No Gradients) */}
+              {/* Single Desktop Neural Doodle SVG */}
               <svg
                 viewBox="0 0 1000 1600"
                 className="w-full h-full overflow-visible pointer-events-none relative z-10"
                 aria-hidden="true"
               >
-                {/* Stage 1 & 2: Large Hand-Drawn Doodle Brain */}
+                {/* Stage 1 & 2: Extra-Large Hand-Drawn Doodle Brain */}
                 <g ref={desktopBrainGroupRef}>
-                  {/* Soft Periwinkle Offset Doodle Shadow (Playful Flat Depth) */}
-                  <g transform="translate(8, 10)" opacity="0.75">
-                    <path
-                      d={DESKTOP_BRAIN_LOBE_PATHS[0]}
-                      fill={NEURAL_TREE_CONFIG.colors.doodleShadow}
-                    />
-                    <path
-                      d={DESKTOP_BRAIN_LOBE_PATHS[1]}
-                      fill={NEURAL_TREE_CONFIG.colors.doodleShadow}
-                    />
+                  <g transform="translate(10, 12)" opacity="0.78">
+                    <path d={DESKTOP_BRAIN_LOBE_PATHS[0]} fill={NEURAL_TREE_CONFIG.colors.doodleShadow} />
+                    <path d={DESKTOP_BRAIN_LOBE_PATHS[1]} fill={NEURAL_TREE_CONFIG.colors.doodleShadow} />
                   </g>
 
-                  {/* Soft Doodle Brain Lobes & Cerebellum */}
                   {DESKTOP_BRAIN_LOBE_PATHS.map((d, idx) => (
                     <path
                       key={`dt-lobe-${idx}`}
@@ -632,14 +592,13 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                             : NEURAL_TREE_CONFIG.colors.doodleFill
                       }
                       stroke={idx < 2 ? NEURAL_TREE_CONFIG.colors.trunkPrimary : '#7C96DE'}
-                      strokeWidth={idx < 2 ? 3.2 : 2.5}
+                      strokeWidth={idx < 2 ? 3.8 : 2.9}
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      style={{ strokeDasharray: 1, strokeDashoffset: 0.35 }}
+                      style={{ strokeDasharray: 1, strokeDashoffset: 0.3 }}
                     />
                   ))}
 
-                  {/* Cortical Gyri / Sulci Doodle Folds */}
                   {DESKTOP_BRAIN_GYRI_DOODLES.map((d, idx) => (
                     <path
                       key={`dt-gyri-${idx}`}
@@ -650,28 +609,26 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       pathLength={1}
                       fill="none"
                       stroke={idx % 2 === 0 ? '#7C96DE' : NEURAL_TREE_CONFIG.colors.twigStroke}
-                      strokeWidth={idx === 0 ? 2.4 : 2.1}
+                      strokeWidth={idx === 0 ? 2.8 : 2.4}
                       strokeLinecap="round"
-                      style={{ strokeDasharray: 1, strokeDashoffset: 0.7 }}
+                      style={{ strokeDasharray: 1, strokeDashoffset: 0.65 }}
                     />
                   ))}
 
                   {/* Playful Synaptic Doodle Sparks around the Brain */}
                   <g ref={desktopBrainSparkRef} style={{ opacity: 0.2 }}>
-                    <circle cx="308" cy="118" r="6" fill="none" stroke="#7CC6EE" strokeWidth="2.2" />
-                    <circle cx="696" cy="128" r="5" fill="#D6EFFA" stroke="#7C96DE" strokeWidth="2" />
-                    <circle cx="312" cy="248" r="4" fill="#BAE6FD" />
-                    <circle cx="688" cy="244" r="7" fill="none" stroke="#A5B4FC" strokeWidth="2.2" />
-                    {/* Little doodle 4-point synaptic stars */}
-                    <path d="M 355 72 Q 355 82 365 82 Q 355 82 355 92 Q 355 82 345 82 Q 355 82 355 72 Z" fill="#7CC6EE" />
-                    <path d="M 652 76 Q 652 84 660 84 Q 652 84 652 92 Q 652 84 644 84 Q 652 84 652 76 Z" fill="#A5B4FC" />
-                    {/* Subtle signal arc doodles */}
-                    <path d="M 294 176 C 288 160, 292 146, 302 138" fill="none" stroke="#A5B4FC" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" />
-                    <path d="M 706 176 C 712 160, 708 146, 698 138" fill="none" stroke="#7CC6EE" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" />
+                    <circle cx="256" cy="112" r="7.5" fill="none" stroke="#7CC6EE" strokeWidth="2.5" />
+                    <circle cx="748" cy="126" r="6" fill="#D6EFFA" stroke="#7C96DE" strokeWidth="2.2" />
+                    <circle cx="262" cy="276" r="5" fill="#BAE6FD" />
+                    <circle cx="742" cy="272" r="8" fill="none" stroke="#A5B4FC" strokeWidth="2.4" />
+                    <path d="M 318 52 Q 318 65 331 65 Q 318 65 318 78 Q 318 65 305 65 Q 318 65 318 52 Z" fill="#7CC6EE" />
+                    <path d="M 688 58 Q 688 68 698 68 Q 688 68 688 78 Q 688 68 678 68 Q 688 68 688 58 Z" fill="#A5B4FC" />
+                    <path d="M 242 184 C 234 166, 238 148, 250 138" fill="none" stroke="#A5B4FC" strokeWidth="2.4" strokeDasharray="5 6" strokeLinecap="round" />
+                    <path d="M 758 184 C 766 166, 762 148, 750 138" fill="none" stroke="#7CC6EE" strokeWidth="2.4" strokeDasharray="5 6" strokeLinecap="round" />
                   </g>
                 </g>
 
-                {/* Stage 3: Main Brainstem / Spine Trunk (Soft Solid Colors) */}
+                {/* Stage 3: Bolder Main Brainstem / Spine Trunk */}
                 {DESKTOP_TRUNK_PATHS.map((d, idx) => (
                   <path
                     key={`dt-trunk-${idx}`}
@@ -686,8 +643,8 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                         ? NEURAL_TREE_CONFIG.colors.trunkPrimary
                         : NEURAL_TREE_CONFIG.colors.trunkSecondary
                     }
-                    strokeWidth={idx === 0 ? 3.2 : 1.5}
-                    strokeOpacity={idx === 0 ? 0.9 : 0.65}
+                    strokeWidth={idx === 0 ? 4.0 : 1.9}
+                    strokeOpacity={idx === 0 ? 0.92 : 0.65}
                     strokeLinecap="round"
                     style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
                   />
@@ -704,7 +661,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       pathLength={1}
                       fill="none"
                       stroke={NEURAL_TREE_CONFIG.colors.branchStroke}
-                      strokeWidth="2.5"
+                      strokeWidth="3.1"
                       strokeLinecap="round"
                       style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
                     />
@@ -716,7 +673,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       pathLength={1}
                       fill="none"
                       stroke={NEURAL_TREE_CONFIG.colors.twigStroke}
-                      strokeWidth="1.6"
+                      strokeWidth="1.9"
                       strokeLinecap="round"
                       style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
                     />
@@ -729,17 +686,17 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       <circle
                         cx={bp.nodeX}
                         cy={bp.nodeY}
-                        r="13"
+                        r="16"
                         fill={NEURAL_TREE_CONFIG.colors.nodeHalo}
                         className="neural-node-halo"
                       />
                       <circle
                         cx={bp.nodeX}
                         cy={bp.nodeY}
-                        r="5.5"
+                        r="6.5"
                         fill={NEURAL_TREE_CONFIG.colors.nodeCore}
                         stroke={NEURAL_TREE_CONFIG.colors.nodeRing}
-                        strokeWidth="2.5"
+                        strokeWidth="2.8"
                       />
                     </g>
                   </g>
@@ -750,22 +707,22 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                   <circle
                     cx="500"
                     cy="1375"
-                    r="15"
+                    r="18"
                     fill={NEURAL_TREE_CONFIG.colors.nodeHalo}
                     className="neural-node-halo"
                   />
                   <circle
                     cx="500"
                     cy="1375"
-                    r="6.5"
+                    r="7.5"
                     fill="#ffffff"
                     stroke={NEURAL_TREE_CONFIG.colors.nodeRing}
-                    strokeWidth="2.5"
+                    strokeWidth="2.8"
                   />
                 </g>
               </svg>
 
-              {/* Real Accessible HTML Content Cards Next to Branch Nodes (Larger Typography, Soft Colors) */}
+              {/* Real Accessible HTML Content Cards Next to Branch Nodes */}
               {NEURAL_BRANCHES.map((branch, idx) => {
                 const isLeft = branch.side === 'left';
                 const topPct = (branch.nodeY / 1600) * 100;
@@ -776,8 +733,8 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                     ref={(el) => {
                       desktopCardRefs.current[idx] = el;
                     }}
-                    className={`absolute z-20 w-[34%] max-w-[345px] p-5 sm:p-6 rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-xs shadow-sm will-change-transform ${
-                      isLeft ? 'right-[65%] text-right' : 'left-[65%] text-left'
+                    className={`absolute z-20 w-[32%] max-w-[360px] p-5 sm:p-6 rounded-2xl border border-[#14120f]/25 bg-[#FAF6EE]/95 backdrop-blur-xs shadow-sm will-change-transform ${
+                      isLeft ? 'right-[67.5%] text-right' : 'left-[67.5%] text-left'
                     }`}
                     style={{
                       top: `${topPct}%`,
@@ -786,19 +743,22 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       pointerEvents: 'none',
                     }}
                   >
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#3B5DBF] bg-[#EBF5FC] border border-[#BFDBFE] px-2.5 py-0.5 rounded-full inline-block">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#1591EA] bg-[#DBE9FA] border border-[#1591EA]/30 px-2.5 py-0.5 rounded-full inline-block">
                       {branch.eyebrow}
                     </span>
-                    <h3 className="text-lg lg:text-xl font-bold text-slate-900 mt-2.5 leading-snug">
+                    <h3
+                      className="text-lg lg:text-xl font-normal text-[#14120f] mt-2.5 leading-snug"
+                      style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                    >
                       {branch.title}
                     </h3>
-                    <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                    <p className="text-sm text-[#14120f]/80 mt-2 leading-relaxed">
                       {branch.description}
                     </p>
                     <div className={`mt-3.5 flex ${isLeft ? 'justify-end' : 'justify-start'}`}>
                       <button
                         onClick={() => onOpenWorkbench(branch.targetTab)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#D6EFFA] hover:bg-sky-200 text-[#1e3a8a] border border-sky-300 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#DBE9FA] hover:bg-[#1591EA] hover:text-white text-[#14120f] border border-[#1591EA]/40 transition-colors cursor-pointer"
                       >
                         <span>{branch.ctaLabel}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -812,7 +772,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
               <div
                 id={NEURAL_FINAL_CTA.id}
                 ref={desktopCtaRef}
-                className="absolute z-20 left-1/2 w-[90%] max-w-xl p-8 rounded-3xl border border-slate-200 bg-white shadow-sm text-center space-y-4 will-change-transform"
+                className="absolute z-20 left-1/2 w-[90%] max-w-xl p-8 rounded-2xl border border-[#14120f] bg-[#FAF6EE] shadow-sm text-center space-y-4 will-change-transform"
                 style={{
                   top: '87.5%',
                   opacity: 0,
@@ -820,15 +780,18 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                   pointerEvents: 'none',
                 }}
               >
-                <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight">
+                <h2
+                  className="text-2xl lg:text-3xl font-normal text-[#14120f] tracking-tight"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
                   {NEURAL_FINAL_CTA.title}
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-[#14120f]/80 leading-relaxed">
                   {NEURAL_FINAL_CTA.description}
                 </p>
                 <button
                   onClick={() => onOpenWorkbench('overview')}
-                  className="px-8 py-4 rounded-2xl font-bold text-sm text-white bg-[#3B5DBF] hover:opacity-95 transition-opacity cursor-pointer shadow-sm"
+                  className="px-8 py-4 rounded-xl font-bold text-sm text-white bg-[#1591EA] hover:opacity-95 transition-opacity cursor-pointer shadow-sm"
                 >
                   {NEURAL_FINAL_CTA.buttonLabel}
                 </button>
@@ -841,16 +804,15 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
             MOBILE NEURAL TREE STAGE (Large Doodle Brain -> Left Trunk, Right Branches)
            ================================================================ */}
         <div className="flex md:hidden justify-center w-full h-full px-3">
-          <div ref={mobilePanRef} className="w-full max-w-[430px] will-change-transform">
+          <div ref={mobilePanRef} className="w-full max-w-[440px] will-change-transform">
             <div ref={mobileStageRef} className="relative w-full aspect-[400/1600]">
               <svg
                 viewBox="0 0 400 1600"
                 className="w-full h-full overflow-visible pointer-events-none relative z-10"
                 aria-hidden="true"
               >
-                {/* Mobile Large Hand-Drawn Doodle Brain */}
                 <g ref={mobileBrainGroupRef}>
-                  <g transform="translate(6, 8)" opacity="0.75">
+                  <g transform="translate(7, 9)" opacity="0.78">
                     <path d={MOBILE_BRAIN_LOBE_PATHS[0]} fill={NEURAL_TREE_CONFIG.colors.doodleShadow} />
                     <path d={MOBILE_BRAIN_LOBE_PATHS[1]} fill={NEURAL_TREE_CONFIG.colors.doodleShadow} />
                   </g>
@@ -871,10 +833,10 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                             : NEURAL_TREE_CONFIG.colors.doodleFill
                       }
                       stroke={idx < 2 ? NEURAL_TREE_CONFIG.colors.trunkPrimary : '#7C96DE'}
-                      strokeWidth={idx < 2 ? 3 : 2.3}
+                      strokeWidth={idx < 2 ? 3.5 : 2.6}
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      style={{ strokeDasharray: 1, strokeDashoffset: 0.35 }}
+                      style={{ strokeDasharray: 1, strokeDashoffset: 0.3 }}
                     />
                   ))}
 
@@ -888,17 +850,17 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       pathLength={1}
                       fill="none"
                       stroke={idx % 2 === 0 ? '#7C96DE' : NEURAL_TREE_CONFIG.colors.twigStroke}
-                      strokeWidth={idx === 0 ? 2.2 : 1.9}
+                      strokeWidth={idx === 0 ? 2.5 : 2.1}
                       strokeLinecap="round"
-                      style={{ strokeDasharray: 1, strokeDashoffset: 0.7 }}
+                      style={{ strokeDasharray: 1, strokeDashoffset: 0.65 }}
                     />
                   ))}
 
                   <g ref={mobileBrainSparkRef} style={{ opacity: 0.2 }}>
-                    <circle cx="42" cy="96" r="5" fill="none" stroke="#7CC6EE" strokeWidth="2" />
-                    <circle cx="358" cy="108" r="4.5" fill="#D6EFFA" stroke="#7C96DE" strokeWidth="1.8" />
-                    <circle cx="44" cy="218" r="3.5" fill="#BAE6FD" />
-                    <circle cx="354" cy="214" r="5.5" fill="none" stroke="#A5B4FC" strokeWidth="2" />
+                    <circle cx="24" cy="96" r="6" fill="none" stroke="#7CC6EE" strokeWidth="2.2" />
+                    <circle cx="376" cy="108" r="5" fill="#D6EFFA" stroke="#7C96DE" strokeWidth="2" />
+                    <circle cx="26" cy="236" r="4" fill="#BAE6FD" />
+                    <circle cx="372" cy="232" r="6.5" fill="none" stroke="#A5B4FC" strokeWidth="2.2" />
                   </g>
                 </g>
 
@@ -916,8 +878,8 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                         ? NEURAL_TREE_CONFIG.colors.trunkPrimary
                         : NEURAL_TREE_CONFIG.colors.trunkSecondary
                     }
-                    strokeWidth={idx === 0 ? 2.8 : 1.4}
-                    strokeOpacity={idx === 0 ? 0.9 : 0.65}
+                    strokeWidth={idx === 0 ? 3.4 : 1.7}
+                    strokeOpacity={idx === 0 ? 0.92 : 0.65}
                     strokeLinecap="round"
                     style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
                   />
@@ -933,7 +895,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       pathLength={1}
                       fill="none"
                       stroke={NEURAL_TREE_CONFIG.colors.branchStroke}
-                      strokeWidth="2.3"
+                      strokeWidth="2.7"
                       strokeLinecap="round"
                       style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
                     />
@@ -945,7 +907,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       pathLength={1}
                       fill="none"
                       stroke={NEURAL_TREE_CONFIG.colors.twigStroke}
-                      strokeWidth="1.4"
+                      strokeWidth="1.6"
                       strokeLinecap="round"
                       style={{ strokeDasharray: 1, strokeDashoffset: 1 }}
                     />
@@ -958,17 +920,17 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       <circle
                         cx={bp.nodeX}
                         cy={bp.nodeY}
-                        r="10"
+                        r="12"
                         fill={NEURAL_TREE_CONFIG.colors.nodeHalo}
                         className="neural-node-halo"
                       />
                       <circle
                         cx={bp.nodeX}
                         cy={bp.nodeY}
-                        r="4.5"
+                        r="5.5"
                         fill={NEURAL_TREE_CONFIG.colors.nodeCore}
                         stroke={NEURAL_TREE_CONFIG.colors.nodeRing}
-                        strokeWidth="2.2"
+                        strokeWidth="2.4"
                       />
                     </g>
                   </g>
@@ -976,24 +938,24 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
 
                 <g ref={mobileTerminalNodeRef} style={{ opacity: 0 }}>
                   <circle
-                    cx="44"
+                    cx="42"
                     cy="1375"
-                    r="12"
+                    r="14"
                     fill={NEURAL_TREE_CONFIG.colors.nodeHalo}
                     className="neural-node-halo"
                   />
                   <circle
-                    cx="44"
+                    cx="42"
                     cy="1375"
-                    r="5"
+                    r="6"
                     fill="#ffffff"
                     stroke={NEURAL_TREE_CONFIG.colors.nodeRing}
-                    strokeWidth="2.2"
+                    strokeWidth="2.4"
                   />
                 </g>
               </svg>
 
-              {/* Mobile Content Cards (Larger Typography) */}
+              {/* Mobile Content Cards */}
               {NEURAL_BRANCHES.map((branch, idx) => {
                 const topPct = (branch.nodeY / 1600) * 100;
                 return (
@@ -1002,7 +964,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                     ref={(el) => {
                       mobileCardRefs.current[idx] = el;
                     }}
-                    className="absolute z-20 left-[26.5%] right-1 p-4 rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-xs shadow-sm will-change-transform"
+                    className="absolute z-20 left-[26%] right-1 p-4 rounded-2xl border border-[#14120f]/25 bg-[#FAF6EE]/95 backdrop-blur-xs shadow-sm will-change-transform"
                     style={{
                       top: `${topPct}%`,
                       opacity: 0,
@@ -1010,18 +972,21 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                       pointerEvents: 'none',
                     }}
                   >
-                    <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-[#3B5DBF] block">
+                    <span className="text-[10.5px] font-mono font-bold uppercase tracking-wider text-[#1591EA] block">
                       {branch.eyebrow}
                     </span>
-                    <h3 className="text-base font-bold text-slate-900 mt-1 leading-snug">
+                    <h3
+                      className="text-base font-normal text-[#14120f] mt-1 leading-snug"
+                      style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                    >
                       {branch.title}
                     </h3>
-                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-3">
+                    <p className="text-xs text-[#14120f]/80 mt-1.5 leading-relaxed line-clamp-3">
                       {branch.description}
                     </p>
                     <button
                       onClick={() => onOpenWorkbench(branch.targetTab)}
-                      className="mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#D6EFFA] text-[#1e3a8a] border border-sky-300 cursor-pointer"
+                      className="mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#DBE9FA] text-[#14120f] border border-[#1591EA]/40 cursor-pointer"
                     >
                       <span>{branch.ctaLabel}</span>
                       <ArrowRight className="w-3 h-3" />
@@ -1033,7 +998,7 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
               {/* Mobile Final CTA */}
               <div
                 ref={mobileCtaRef}
-                className="absolute z-20 left-2 right-2 p-5 rounded-2xl border border-slate-200 bg-white shadow-sm text-center space-y-3 will-change-transform"
+                className="absolute z-20 left-2 right-2 p-5 rounded-2xl border border-[#14120f] bg-[#FAF6EE] shadow-sm text-center space-y-3 will-change-transform"
                 style={{
                   top: '87.5%',
                   opacity: 0,
@@ -1041,13 +1006,18 @@ export const NeuralTreeLanding: React.FC<NeuralTreeLandingProps> = ({
                   pointerEvents: 'none',
                 }}
               >
-                <h2 className="text-xl font-bold text-slate-900">{NEURAL_FINAL_CTA.title}</h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <h2
+                  className="text-xl font-normal text-[#14120f]"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
+                  {NEURAL_FINAL_CTA.title}
+                </h2>
+                <p className="text-xs text-[#14120f]/80 leading-relaxed">
                   {NEURAL_FINAL_CTA.description}
                 </p>
                 <button
                   onClick={() => onOpenWorkbench('overview')}
-                  className="w-full py-3 rounded-xl font-bold text-xs text-white bg-[#3B5DBF] cursor-pointer"
+                  className="w-full py-3 rounded-xl font-bold text-xs text-white bg-[#1591EA] cursor-pointer"
                 >
                   {NEURAL_FINAL_CTA.buttonLabel}
                 </button>

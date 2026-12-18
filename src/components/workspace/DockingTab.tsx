@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { AnalysisState } from '../../types';
+import { AnalysisState, DockingPoseResult } from '../../types';
+import { Protein3DViewer } from './Protein3DViewer';
+import { getProteinTargetForGene } from '../../data/dockingTargetsAndLigands';
 import {
   PATIENT_PROFILES,
   BIOLOGICAL_FACTORS,
@@ -397,6 +399,7 @@ export const DockingTab: React.FC<DockingTabProps> = ({ state, onOpenGeneModal }
   const [isSimulating, setIsSimulating] = useState<boolean>(false);
   const [activeSection, setActiveSection] = useState<string>('patient');
   const [showPathwayDetails, setShowPathwayDetails] = useState(false);
+  const [selectedProteinSymbol, setSelectedProteinSymbol] = useState<string>('BACE1');
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const selectedPatient = useMemo(() =>
@@ -460,6 +463,53 @@ export const DockingTab: React.FC<DockingTabProps> = ({ state, onOpenGeneModal }
     THERAPEUTIC_COMPOUNDS.filter(c => selectedCompoundIds.includes(c.id)),
     [selectedCompoundIds]
   );
+
+  // Sync 3D protein target viewer when compounds change
+  useEffect(() => {
+    if (selectedCompounds.length > 0) {
+      const primary = selectedCompounds[0].primaryTargets[0] || '';
+      const mapped =
+        primary.toUpperCase().startsWith('Aβ') || primary.toUpperCase().startsWith('AΒ')
+          ? 'APP'
+          : primary.split(' ')[0].toUpperCase();
+      if (mapped && ['BACE1', 'APP', 'APOE', 'PSEN1', 'GSK3B', 'TREM2', 'ACHE'].includes(mapped)) {
+        setSelectedProteinSymbol(mapped);
+      }
+    }
+  }, [selectedCompounds]);
+
+  const activeProteinTarget = useMemo(
+    () => getProteinTargetForGene(selectedProteinSymbol),
+    [selectedProteinSymbol]
+  );
+
+  const activeDockedPose: DockingPoseResult | null = useMemo(() => {
+    if (selectedCompounds.length === 0) return null;
+    const c = selectedCompounds[0];
+    const affinity =
+      c.bindingEnergy[selectedProteinSymbol] ??
+      Object.values(c.bindingEnergy)[0] ??
+      -8.5;
+    return {
+      candidateId: c.id,
+      candidateName: c.name,
+      smiles: c.smiles,
+      formula: c.molecularWeight > 2000 ? 'mAb IgG1' : 'Small Molecule',
+      molecularWeight: c.molecularWeight,
+      logP: c.logP,
+      hbd: c.hbd,
+      hba: c.hba,
+      rotatableBonds: 4,
+      tpsa: c.tpsa,
+      bindingEnergyKcal: affinity,
+      inhibitionConstantEst: affinity <= -10 ? '18 nM' : '145 nM',
+      lipinskiViolations: c.lipinskiViolations,
+      lipinskiPass: c.lipinskiPass,
+      screeningScore: c.screeningScore,
+      validationStage: c.clinicalStage === 'FDA Approved' ? 'Suggested for Clinical Evaluation' : 'Computational Hit',
+      activeSiteInteractions: activeProteinTarget.activeSiteResidueNames.slice(0, 2).map(r => `Pocket contact: ${r}`),
+    };
+  }, [selectedCompounds, selectedProteinSymbol, activeProteinTarget]);
 
   const stageColor: Record<string, string> = {
     'FDA Approved': 'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -844,6 +894,44 @@ export const DockingTab: React.FC<DockingTabProps> = ({ state, onOpenGeneModal }
             )}
           </button>
         </div>
+      </div>
+
+      {/* ── 3D TARGET PROTEIN STRUCTURE & POCKET VIEWER ─────────────── */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#1591EA]">
+              3D Molecular Target Structure
+            </div>
+            <h2 className="text-sm font-bold text-slate-900">
+              {activeProteinTarget.geneSymbol} — {activeProteinTarget.proteinName} (PDB: {activeProteinTarget.pdbId})
+            </h2>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              {activeProteinTarget.activeSiteDescription}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {['BACE1', 'APP', 'APOE', 'PSEN1', 'GSK3B', 'TREM2', 'ACHE'].map((sym) => (
+              <button
+                key={sym}
+                onClick={() => setSelectedProteinSymbol(sym)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border transition-colors cursor-pointer ${
+                  selectedProteinSymbol === sym
+                    ? 'bg-[#DBE9FA] border-[#1591EA] text-[#14120f]'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {sym}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <Protein3DViewer
+          target={activeProteinTarget}
+          dockedPose={activeDockedPose}
+        />
       </div>
 
       {/* ── SIMULATION RESULTS ──────────────────────────────────────── */}

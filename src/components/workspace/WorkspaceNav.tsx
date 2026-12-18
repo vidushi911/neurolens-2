@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
   BookOpen, 
-  Database, 
+  Brain, 
   Cpu, 
   HelpCircle, 
   Network, 
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { AnalysisState } from '../../types';
 
-export type WorkspaceTab = 'overview' | 'dataset' | 'analyze' | 'explain' | 'pathways' | 'docking' | 'results' | 'download';
+export type WorkspaceTab = 'overview' | 'analyze' | 'explain' | 'pathways' | 'docking' | 'brain' | 'results' | 'download';
 
 interface WorkspaceNavProps {
   activeTab: WorkspaceTab;
@@ -38,11 +38,11 @@ export const WorkspaceNav: React.FC<WorkspaceNavProps> = ({
 }) => {
   const tabs: Array<{ id: WorkspaceTab; num: string; label: string; icon: any }> = [
     { id: 'overview', num: '01', label: 'Overview', icon: BookOpen },
-    { id: 'dataset', num: '02', label: 'Dataset', icon: Database },
-    { id: 'analyze', num: '03', label: 'Analyze', icon: Cpu },
-    { id: 'explain', num: '04', label: 'Explain', icon: HelpCircle },
-    { id: 'pathways', num: '05', label: 'Pathways', icon: Network },
-    { id: 'docking', num: '06', label: 'Docking', icon: FlaskConical },
+    { id: 'analyze', num: '02', label: 'Analyze', icon: Cpu },
+    { id: 'explain', num: '03', label: 'Explain', icon: HelpCircle },
+    { id: 'pathways', num: '04', label: 'Pathways', icon: Network },
+    { id: 'docking', num: '05', label: 'Docking', icon: FlaskConical },
+    { id: 'brain', num: '06', label: 'Brain Atlas', icon: Brain },
     { id: 'results', num: '07', label: 'Results', icon: FileText },
     { id: 'download', num: '08', label: 'Download', icon: Download },
   ];
